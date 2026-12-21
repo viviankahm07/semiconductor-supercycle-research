@@ -1,0 +1,15 @@
+# Licensed Refinitiv / LSEG data: do not commit or redistribute.
+# Regenerate with src/scripts/collect_fundamentals.py and
+# src/preprocessing/organize_fundamentals.py.
+data/raw/
+data/processed/
+data/**/*.tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store

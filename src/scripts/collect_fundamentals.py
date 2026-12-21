@@ -41,7 +41,7 @@ COMPANIES = {
     "3711.TW": ("ASE Technology", "packaging_testing"),
     "AMKR.O": ("Amkor", "packaging_testing"),
     "600584.SS": ("JCET", "packaging_testing"),
-    "ASML.AS": ("ASML", "equipment"),
+    "ASML.O": ("ASML", "equipment"),
     "AMAT.O": ("Applied Materials", "equipment"),
     "LRCX.O": ("Lam Research", "equipment"),
     "KLAC.O": ("KLA", "equipment"),
