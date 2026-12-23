@@ -113,7 +113,18 @@ FUNDAMENTAL_SCALE_MIN_USD = 1e5  # revenue below this suggests a scale error
 PANEL_START = pd.Timestamp("2014-01-31")
 
 TRADING_CURRENCY_USD = "USD"
-FX_CURRENCIES = ["KRW", "TWD", "JPY", "CNY"]
+FX_CURRENCIES = ["KRW", "TWD", "JPY", "CNY", "EUR"]
+# Plausible range of local currency units per USD, used to verify quotation
+# direction (an inverted quote falls far outside its band). EUR is the only
+# currency below 1 per USD; LSEG quotes EUR= as USD per EUR and the collector
+# inverts it before storage.
+FX_PLAUSIBLE_LOCAL_PER_USD = {
+    "KRW": (500.0, 2500.0),
+    "TWD": (20.0, 50.0),
+    "JPY": (70.0, 250.0),
+    "CNY": (5.0, 9.0),
+    "EUR": (0.5, 1.5),
+}
 
 # Columns that make up each cleaned dataset's primary key.
 PRIMARY_KEYS = {

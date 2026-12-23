@@ -53,9 +53,22 @@ def clean_fx(ctx: RunContext) -> pd.DataFrame:
     inv = ~np.isclose(df["usd_per_local"] * df["local_per_usd"], 1.0) & df["local_per_usd"].notna()
     if inv.any():
         ctx.issue("critical", DATASET, "inverse_mismatch", f"{int(inv.sum())} inverse rates inconsistent")
-    # Direction sanity check: local currency units per USD must exceed 1 for all four.
-    if (df["local_per_usd"] <= 1).any():
-        ctx.issue("critical", DATASET, "quote_direction", "local_per_usd <= 1; quotation direction suspect")
+    # Direction sanity check: every rate must sit in its currency's plausible
+    # local-per-USD band (an inverted quote would be far outside it).
+    for cur, g in df.groupby("currency"):
+        band = config.FX_PLAUSIBLE_LOCAL_PER_USD.get(cur)
+        if band is None:
+            ctx.issue("critical", DATASET, "quote_direction", f"{cur}: no plausibility band configured")
+            continue
+        out = g["local_per_usd"].notna() & ~g["local_per_usd"].between(*band)
+        if out.any():
+            ctx.issue("critical", DATASET, "quote_direction",
+                      f"{cur}: {int(out.sum())} rates outside {band[0]}-{band[1]} local per USD; "
+                      "quotation direction suspect")
+    if "EUR" in set(df["currency"]):
+        ctx.issue("info", DATASET, "eur_inverted_quote",
+                  "EUR= is quoted by LSEG as USD per EUR; stored inverted as EUR per USD by the collector "
+                  "(raw quotes in data/raw/fx_rates_eur_raw_quotes.csv)")
     df["spread_bps"] = (df["ask"] - df["bid"]) / mid * 1e4
     df = df.sort_values(["currency", "date"], kind="mergesort").reset_index(drop=True)
     df["daily_change_pct"] = df.groupby("currency")["local_per_usd"].pct_change() * 100
