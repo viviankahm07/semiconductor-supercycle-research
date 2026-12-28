@@ -297,11 +297,431 @@ measurements of supply-demand conditions.
 ### 2.6 Packaging & Testing
 ### 2.7 Semiconductor Manufacturing Equipment
 
+
 ## 3. Cross-Subsector Signals
 
+Cross-subsector signals capture economic relationships between different
+stages of the semiconductor supply chain. While company-level and
+within-subsector signals measure economic conditions independently,
+cross-subsector signals measure how demand, supply, and investment
+interact across subsectors.
+
+The objective is to identify:
+
+- Demand transmission across the supply chain.
+- Emerging supply-demand imbalances.
+- Capacity investment and future supply expansion.
+- Potential leading and lagging relationships between subsectors.
+
+### Notation
+
+- $A, B$: Semiconductor subsectors
+- $t$: Current observation quarter
+- $X_{A,t}$: Aggregated metric $X$ for subsector $A$
+- $g_{A,t}^{X}$: YoY growth of metric $X$ for subsector $A$
+- $a_{A,t}^{X}$: YoY growth acceleration of metric $X$ for subsector $A$
+- $z_{A,t}^{X}$: Standardized value of signal $X$ for subsector $A$
+- $S_{A,B,t}$: Cross-subsector signal between subsectors $A$ and $B$
+- $L$: Historical lookback window
+
+Use the within-subsector aggregation methodology defined in Section 2.
+All metrics must be aligned to a common observation timeline.
+
+YoY growth is used as the primary growth measure to partially control
+for seasonality.
+
+### Cross-Subsector Signal Construction
+
+#### Raw Growth Spread
+
+$$
+S_{A,B,t}^{Growth}=g_{A,t}^{X}-g_{B,t}^{Y}
+$$
+
+Measures the difference in growth rates between two economically
+related subsector metrics.
+
+#### Acceleration Spread
+
+$$
+S_{A,B,t}^{Acceleration}=a_{A,t}^{X}-a_{B,t}^{Y}
+$$
+
+Where:
+
+$$
+a_{A,t}^{X}=g_{A,t}^{X}-g_{A,t-1}^{X}
+$$
+
+Measures whether economic activity in one subsector is accelerating
+or decelerating relative to another.
+
+#### Standardized Spread
+
+$$
+z_{A,t}^{X}
+=
+\frac{g_{A,t}^{X}-\mu_{A,t-1}^{X}}
+{\sigma_{A,t-1}^{X}}
+$$
+
+Where the historical mean and standard deviation are calculated
+using the preceding $L$ observations.
+
+$$
+S_{A,B,t}^{Standardized}=z_{A,t}^{X}-z_{B,t}^{Y}
+$$
+
+Standardization accounts for differences in the historical growth
+rates and volatility of different subsectors.
+
+Raw spreads provide direct economic interpretation, while standardized
+spreads measure relative deviations from historical conditions.
+
+A zero spread does not necessarily represent economic equilibrium.
+
 ### 3.1 Demand Transmission
+
+Demand transmission signals measure how changes in economic activity
+propagate between different stages of the semiconductor supply chain.
+
+Growth in downstream demand may lead to subsequent increases
+in upstream revenue, manufacturing activity, and production investment.
+
+For each relationship, define the demand transmission gap as:
+
+$$
+S_{A,B,t}^{DT}
+=
+g_{A,t}^{Demand}-g_{B,t}^{Revenue}
+$$
+
+#### Demand Transmission Relationships
+
+| Signal | Source Metric | Receiving Metric | Economic Rationale |
+| --- | --- | --- | --- |
+| End-Market to Chip Design | End-market CAPEX growth | Chip design revenue growth | Infrastructure investment creates demand for processors and accelerators. |
+| End-Market to Memory | End-market CAPEX growth | Memory revenue growth | Data center investment creates demand for memory and storage. |
+| Chip Design to Foundries | Chip design revenue growth | Foundry revenue growth | Increasing chip demand creates demand for wafer manufacturing. |
+| Chip Design to Packaging | Chip design revenue growth | Packaging revenue growth | Increasing chip demand creates demand for semiconductor assembly and testing. |
+| Foundries to Packaging | Foundry revenue growth | Packaging revenue growth | Increasing wafer production may translate into additional packaging and testing activity. |
+
+Calculate the following for each relationship:
+
+- Raw growth spread.
+- Acceleration spread.
+- Standardized growth spread.
+
+#### Interpretation
+
+- A positive demand transmission gap indicates that growth in the
+  source demand proxy exceeds realized revenue growth in the
+  receiving subsector.
+- A negative gap indicates that the receiving subsector is growing
+  faster than the source demand proxy.
+- An increasing gap may indicate strengthening demand that has
+  not yet propagated through the supply chain.
+- A decreasing gap may indicate demand transmission, weakening
+  source demand, or changes in other end-market exposures.
+
+Demand transmission gaps may reflect differences in reporting periods,
+pricing, product mix, market share, and customer exposure rather than
+delayed demand transmission alone.
+
+The direction and duration of transmission will be investigated
+through lead-lag analysis in the temporal supply chain modeling section.
+
 ### 3.2 Supply-Demand Imbalances
+
+Supply-demand imbalance signals measure whether changes in demand
+are outpacing or lagging changes in inventory accumulation and
+productive capacity.
+
+These signals aim to identify potential capacity constraints,
+inventory accumulation, oversupply, and cyclical turning points.
+
+#### Demand-Inventory Growth Gap
+
+$$
+S_{A,B,t}^{Inventory}
+=
+g_{A,t}^{Demand}-g_{B,t}^{Inventory}
+$$
+
+Measures whether downstream demand is growing faster than inventory
+accumulation in a supplying subsector.
+
+| Signal | Demand Proxy | Inventory Proxy | Economic Rationale |
+| --- | --- | --- | --- |
+| End-Market / Chip Design Inventory Gap | End-market CAPEX growth | Chip design inventory growth | Measures chip inventory accumulation relative to infrastructure demand. |
+| End-Market / Memory Inventory Gap | End-market CAPEX growth | Memory inventory growth | Measures memory inventory accumulation relative to infrastructure demand. |
+| Chip Design / Foundry Inventory Gap | Chip design revenue growth | Foundry inventory growth | Measures foundry inventory accumulation relative to chip demand. |
+| Chip Design / Packaging Inventory Gap | Chip design revenue growth | Packaging inventory growth | Measures packaging inventory accumulation relative to chip demand. |
+
+#### Demand-Inventory Efficiency Gap
+
+$$
+S_{A,B,t}^{InventoryEfficiency}
+=
+z_{A,t}^{DemandGrowth}-z_{B,t}^{\Delta DIO}
+$$
+
+Where:
+
+$$
+\Delta DIO_{B,t}=DIO_{B,t}-DIO_{B,t-4}
+$$
+
+Measures downstream demand strength relative to changes in supplier
+inventory absorption efficiency.
+
+Use standardized values because demand growth and changes in DIO
+are expressed in different units.
+
+Apply this calculation to the demand-inventory relationships
+defined above.
+
+#### Demand-Capacity Growth Gap
+
+$$
+S_{A,B,t}^{Capacity}
+=
+g_{A,t}^{Demand}-g_{B,t}^{PPE}
+$$
+
+Measures whether downstream demand is growing faster than the
+productive asset base of a supplying subsector.
+
+| Signal | Demand Proxy | Capacity Proxy | Economic Rationale |
+| --- | --- | --- | --- |
+| End-Market / Memory Capacity Gap | End-market CAPEX growth | Memory PP&E growth | Measures infrastructure demand growth relative to memory productive asset expansion. |
+| Chip Design / Foundry Capacity Gap | Chip design revenue growth | Foundry PP&E growth | Measures chip demand growth relative to fabrication asset expansion. |
+| Chip Design / Packaging Capacity Gap | Chip design revenue growth | Packaging PP&E growth | Measures chip demand growth relative to packaging asset expansion. |
+
+Calculate both raw and standardized growth spreads for each
+demand-inventory and demand-capacity relationship.
+
+#### Interpretation
+
+**Demand-Inventory Gap**
+
+- A positive gap may indicate demand growth exceeding inventory
+  accumulation.
+- A negative gap may indicate inventory accumulation exceeding
+  demand growth.
+- A declining gap may indicate deteriorating inventory absorption
+  conditions.
+
+**Demand-Inventory Efficiency Gap**
+
+- A positive gap indicates relatively strong demand growth compared
+  with historical changes in supplier DIO.
+- A negative gap may indicate weakening demand relative to increasing
+  inventory absorption times.
+
+**Demand-Capacity Gap**
+
+- A positive gap may indicate tightening production capacity.
+- A negative gap may indicate productive assets expanding faster
+  than downstream demand.
+- Persistent negative gaps may indicate emerging oversupply risk.
+
+Inventory accumulation may also reflect preparation for expected
+future demand, while PP&E growth may reflect depreciation, asset
+disposals, currency movements, and changes in capital intensity.
+
+Inventory, CAPEX, and PP&E are financial proxies rather than direct
+measurements of physical semiconductor supply and production capacity.
+
 ### 3.3 Capacity Investment and Expansion
+
+Capacity investment signals measure how changes in downstream demand
+influence investment decisions, how investment generates demand
+for semiconductor manufacturing equipment, and how equipment
+activity relates to subsequent productive capacity expansion.
+
+#### Demand-Investment Gap
+
+$$
+S_{A,B,t}^{Investment}
+=
+g_{B,t}^{CAPEX}-g_{A,t}^{Demand}
+$$
+
+Measures whether investment expenditure in a supplying subsector
+is expanding faster or slower than downstream demand.
+
+| Signal | Demand Proxy | Investment Proxy | Economic Rationale |
+| --- | --- | --- | --- |
+| End-Market / Memory Investment Gap | End-market CAPEX growth | Memory CAPEX growth | Measures memory investment growth relative to infrastructure demand. |
+| Chip Design / Foundry Investment Gap | Chip design revenue growth | Foundry CAPEX growth | Measures fabrication investment growth relative to chip demand. |
+| Chip Design / Packaging Investment Gap | Chip design revenue growth | Packaging CAPEX growth | Measures packaging investment growth relative to chip demand. |
+
+#### Equipment Demand Transmission
+
+$$
+S_{A,E,t}^{Equipment}
+=
+g_{A,t}^{CAPEX}-g_{E,t}^{Revenue}
+$$
+
+Where $E$ represents the semiconductor manufacturing equipment
+subsector.
+
+Measures the relationship between manufacturing investment and
+realized equipment supplier revenue.
+
+| Signal | Investment Source | Receiving Metric | Economic Rationale |
+| --- | --- | --- | --- |
+| Foundry to Equipment | Foundry CAPEX growth | Equipment revenue growth | Fabrication investment generates demand for manufacturing equipment. |
+| Memory to Equipment | Memory CAPEX growth | Equipment revenue growth | Memory capacity investment generates demand for production equipment. |
+| Packaging to Equipment | Packaging CAPEX growth | Equipment revenue growth | Packaging capacity investment generates demand for assembly and testing equipment. |
+| Manufacturing to Equipment | Combined manufacturing CAPEX growth | Equipment revenue growth | Measures equipment revenue relative to aggregate semiconductor manufacturing investment. |
+
+#### Combined Manufacturing CAPEX
+
+$$
+CAPEX_t^{Manufacturing}
+=
+CAPEX_t^{Foundries}
++
+CAPEX_t^{Memory}
++
+CAPEX_t^{Packaging}
+$$
+
+$$
+g_t^{ManufacturingCAPEX}
+=
+\frac{CAPEX_t^{Manufacturing}}
+{CAPEX_{t-4}^{Manufacturing}}-1
+$$
+
+$$
+S_t^{ManufacturingEquipment}
+=
+g_t^{ManufacturingCAPEX}-g_t^{EquipmentRevenue}
+$$
+
+Combined manufacturing CAPEX must use aggregated monetary CAPEX
+values rather than averages of company-level growth rates.
+
+Ensure consistent currency, reporting periods, company coverage,
+and CAPEX definitions before aggregation.
+
+Avoid double counting companies or business segments operating
+across multiple subsectors.
+
+#### Equipment-Capacity Expansion Gap
+
+$$
+S_{E,B,t}^{Expansion}
+=
+g_{E,t}^{Revenue}-g_{B,t}^{PPE}
+$$
+
+Measures equipment supplier activity relative to expansion in the
+productive asset base of manufacturing subsectors.
+
+| Signal | Equipment Activity Proxy | Capacity Proxy | Economic Rationale |
+| --- | --- | --- | --- |
+| Equipment / Foundry Expansion Gap | Equipment revenue growth | Foundry PP&E growth | Equipment purchases may precede fabrication capacity expansion. |
+| Equipment / Memory Expansion Gap | Equipment revenue growth | Memory PP&E growth | Equipment purchases may precede memory production expansion. |
+| Equipment / Packaging Expansion Gap | Equipment revenue growth | Packaging PP&E growth | Equipment purchases may precede packaging capacity expansion. |
+
+Calculate raw growth spreads, acceleration spreads, and standardized
+growth spreads for each capacity investment relationship.
+
+#### Interpretation
+
+**Demand-Investment Gap**
+
+- A positive gap indicates that manufacturing investment is growing
+  faster than downstream demand.
+- A negative gap indicates that manufacturing investment is lagging
+  downstream demand growth.
+- Persistent positive gaps may indicate anticipated demand growth
+  or potential overinvestment.
+- Persistent negative gaps may indicate conservative investment
+  or potential future capacity constraints.
+
+**Equipment Demand Transmission**
+
+- A positive gap may indicate manufacturing investment growth
+  that has not yet translated into realized equipment sales.
+- A negative gap may reflect stronger equipment deliveries,
+  previous investment commitments, or changes in spending composition.
+
+**Equipment-Capacity Expansion Gap**
+
+- A positive gap may indicate equipment activity expanding faster
+  than the existing productive asset base.
+- A narrowing gap may indicate investment translating into
+  productive capacity.
+- Lead-lag relationships must be investigated to account for
+  equipment delivery, installation, and commissioning times.
+
+Manufacturing CAPEX includes expenditures beyond semiconductor
+equipment purchases. Equipment revenue may also include services
+and sales to companies outside the selected universe.
+
+### 3.4 Data Alignment and Signal Calculation
+
+#### Temporal Alignment
+
+- Align company-level fundamentals to a common calendar-quarter
+  or observation-date timeline.
+- Use the most recent reported financial information available
+  as of each observation date.
+- Respect original announcement dates to prevent look-ahead bias.
+- Do not assume companies with different fiscal calendars
+  report information simultaneously.
+- Track the reporting age of each constituent observation.
+
+#### Standardization
+
+- Calculate rolling means and standard deviations using only
+  historical observations preceding the current observation.
+- Use a consistent lookback window across comparable signals.
+- Do not calculate normalization parameters using future
+  testing-period observations.
+- Return missing standardized values when insufficient history
+  exists or historical standard deviation is zero.
+
+#### Missing Data and Coverage
+
+- Do not replace missing financial values with zero.
+- Track the number of companies contributing to each
+  aggregated subsector metric.
+- Require sufficient constituent coverage before calculating
+  cross-subsector signals.
+- Use comparable constituent coverage when calculating
+  aggregate growth rates.
+- Flag changes in the contributing company universe that may
+  distort historical signal behavior.
+- Calculate signals only when both required subsector inputs
+  are available.
+
+#### Signal Dependencies
+
+Maintain a dependency registry for each cross-subsector signal,
+including:
+
+- Source subsector.
+- Receiving subsector.
+- Required company-level metrics.
+- Required within-subsector signals.
+- Aggregation methodology.
+- Signal transformation.
+- Economic hypothesis.
+- Data coverage.
+- Signal selection status.
+
+Weak standalone predictive power does not necessarily invalidate
+a company-level metric as an input to a cross-subsector signal.
+
+However, signals dependent on unreliable data or inconsistent
+metric definitions must be flagged for review.
 
 ## 4. Signal Standardization and Data Handling
 

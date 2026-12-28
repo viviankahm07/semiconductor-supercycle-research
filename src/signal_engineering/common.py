@@ -125,11 +125,13 @@ def hash_tree(root: Path) -> dict[str, str]:
             if p.is_file() and p.name != ".DS_Store"}
 
 
-def write_csv(df: pd.DataFrame, path: Path, dry_run: bool) -> None:
-    """Atomic deterministic write; refuses any path outside data/signals/company_level."""
+def write_csv(df: pd.DataFrame, path: Path, dry_run: bool, write_root: Path | None = None) -> None:
+    """Atomic deterministic write; refuses any path outside ``write_root``
+    (default data/signals/company_level)."""
     path = Path(path).resolve()
-    if config.WRITE_ROOT.resolve() not in path.parents:
-        raise SignalError(f"refusing to write outside {config.WRITE_ROOT}: {path}")
+    root = Path(write_root or config.WRITE_ROOT)
+    if root.resolve() not in path.parents:
+        raise SignalError(f"refusing to write outside {root}: {path}")
     if dry_run:
         log.info("  [dry-run] would write %s (%d rows x %d cols)", path.relative_to(config.ROOT), *df.shape)
         return
