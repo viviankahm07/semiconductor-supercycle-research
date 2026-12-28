@@ -15,6 +15,7 @@ python3 src/preprocessing/run_preprocessing.py                     # 0. processe
 python3 src/signal_engineering/run_company_signals.py              # 1. Section 1 company-level signals
 python3 src/signal_engineering/run_within_subsector_signals.py     # 2. Section 2 within-subsector aggregates
 python3 src/signal_engineering/run_cross_subsector_signals.py      # 3. Section 3 cross-subsector signals
+python3 src/signal_engineering/run_subsector_signals.py            # 4. selection, standardization, final panels
 python3 src/exploratory_analysis/run_exploratory_analysis.py       # company-level graphs (+ missing docs)
 python3 src/exploratory_analysis/run_cross_subsector_analysis.py   # cross-subsector graphs (+ missing doc)
 python3 -m pytest -q                                               # tests
@@ -26,12 +27,13 @@ Useful options:
 |---|---|---|
 | `run_within_subsector_signals.py` | `--dry-run` | compute and validate; write nothing |
 | `run_cross_subsector_signals.py` | `--dry-run` | compute and validate; write nothing |
+| `run_subsector_signals.py` | `--dry-run` | compute and validate; write nothing |
 | `run_cross_subsector_analysis.py` | `--graphs-only` | regenerate figures; never touch the document |
 | | `--docs-only` | create `cross_subsector.md` only if it is missing |
 | | `--family <section or family>` | e.g. `demand_transmission`, `capacity_investment`, `demand_inventory_growth_gap` |
 | | `--relationship <name>` | one relationship (repeatable) |
 
-Stage 3 requires the stage 2 outputs and stops if they are missing. After rerunning stage 1 or 2, rerun the
+Stage 3 requires the stage 2 outputs and stage 4 requires stages 1-3; each stops if its inputs are missing. After rerunning stage 1 or 2, rerun the
 later stages. The exploratory documents (`project-notes/exploratory_analysis.md/*.md`) are created only when
 missing; reruns never overwrite observations, reasoning or decision checkboxes.
 
@@ -42,6 +44,7 @@ missing; reruns never overwrite observations, reasoning or decision checkboxes.
 | 1 | `data/signals/company_level/` | quarterly and monthly company signals, signal schema |
 | 2 | `data/signals/within_subsector/` | `quarterly_signals.csv`, `monthly_signals.csv`, `quarterly_constituents.csv` (per company × date × signal: status, period, availability, age), `signal_registry.csv`, `coverage_summary.csv`, `dominance_summary.csv`, `validation_issues.csv`, `aggregation_validation_summary.md` |
 | 3 | `data/signals/cross_subsector/` | `cross_subsector_signals.csv`, `cross_subsector_panel.csv`, `subsector_inputs.csv`, `signal_dependencies.csv`, coverage, `validation_issues.csv` |
+| 4 | `config/signal_selection.json`, `data/signals/standardized/`, `data/signals/subsector_level/`, `data/signals/final/` | decisions + dependencies; company z-scores; standardized subsector aggregates and diagnostics; equal- and market-cap-weighted monthly research panels (see [standardization.md](standardization.md), [aggregation-methodology.md](aggregation-methodology.md)) |
 | EA | `project-notes/exploratory_analysis.md/figures/cross_subsector/` | one figure per relationship, `plot_manifest.csv` |
 
 ## Section 2 implementation choices

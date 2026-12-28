@@ -1,0 +1,40 @@
+{
+  "_description": "Parameters for company-level standardization, within-subsector standardized aggregation and the final research panels (src/signal_engineering/run_subsector_signals.py). Preliminary research choices, fixed without reference to testing-period observations; not optimized.",
+  "standardization": {
+    "quarterly": {
+      "lookback_fiscal_quarters": 12,
+      "min_valid_observations": 8,
+      "window_basis": "fiscal quarter identifier (fiscal_year * 4 + fiscal_quarter): history = valid observations of fiscal quarters idx-12 .. idx-1 whose availability date is on or before the current observation's availability date"
+    },
+    "monthly": {
+      "lookback_months": 36,
+      "min_valid_observations": 24,
+      "window_basis": "calendar month-ends m-36 .. m-1; only valid (non-missing) month-end values count; nothing forward-filled"
+    },
+    "ddof": 1,
+    "near_zero_std_absolute": 1e-12,
+    "near_zero_std_relative_to_mean": 1e-8,
+    "extreme_abs_z_flag": 4.0,
+    "already_standardized_signals": ["pe_zscore"]
+  },
+  "aggregation": {
+    "min_contributors": 2,
+    "information_cutoff": "month-end: every input (signal availability date, market capitalization market date) on or before the calendar month-end; any strategy must execute after this cutoff",
+    "exclude_stale_quarterly_days": 135,
+    "market_cap_max_age_days": 10,
+    "require_listed": true,
+    "methods": {
+      "z_equal": "primary: mean of company z-scores over all eligible companies with a valid z",
+      "z_marketcap": "sum of w_i * z_i, w_i = market cap / sum of market cap over companies with valid z and valid positive market cap",
+      "z_equal_matched": "mean of company z-scores over exactly the z_marketcap contributors"
+    }
+  },
+  "cross_subsector": {
+    "series_z": {
+      "lookback_calendar_quarters": 12,
+      "min_valid_observations": 8,
+      "applies_to": "retained raw cross-subsector variants only; existing standardized variants (Section 4.1 leg-level z spreads) are not standardized again"
+    },
+    "monthly_alignment": "month-end m takes the observation dated at the latest calendar quarter-end on or before m; if that observation is missing the month is missing (never carried from an earlier quarter)"
+  }
+}
