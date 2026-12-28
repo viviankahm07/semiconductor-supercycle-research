@@ -289,14 +289,404 @@ measurements of supply-demand conditions.
 
 ## 2. Within-Subsector Signals
 
-### 2.1 Aggregation Methodology
-### 2.2 End-Market Demand
-### 2.3 Chip Design
-### 2.4 Memory
-### 2.5 Foundries
-### 2.6 Packaging & Testing
-### 2.7 Semiconductor Manufacturing Equipment
+Within-subsector signals aggregate company-level metrics and signals into
+representative time series for each of the six semiconductor subsectors:
 
+- End-market demand
+- Chip design
+- Memory
+- Foundries
+- Packaging & testing
+- Semiconductor manufacturing equipment
+
+The objective is to measure the economic conditions of each subsector
+independently and construct consistent inputs for the cross-subsector
+signals defined in Section 3.
+
+Company-level exploratory analysis is already organized by subsector.
+This section therefore focuses on aggregation methodology and validation,
+rather than repeating the company-level exploratory analysis.
+
+### 2.1 Aggregation Methodology
+
+#### Notation
+
+- $A$: Semiconductor subsector
+- $i$: Company belonging to subsector $A$
+- $t$: Common calendar-quarter observation date
+- $m$: Common monthly observation date
+- $X_{i,t}$: Financial metric for company $i$ available at observation date $t$
+- $s_{i,t}$: Company-level signal
+- $C_{A,t}$: Eligible constituents of subsector $A$ at observation date $t$
+- $V_{A,t}^{X}$: Eligible constituents with valid observations for metric $X$
+- $n_{A,t}^{X}=|V_{A,t}^{X}|$: Number of valid constituents
+
+All constituent observations must be available as of the common observation
+date. Company fiscal periods need not end on the same date, but their
+reporting periods and observation dates must be comparable.
+
+#### Aggregate Monetary Values
+
+For additive financial metrics, sum the valid company-level monetary
+values within each subsector.
+
+$$
+X_{A,t}=\sum_{i\in V_{A,t}^{X}} X_{i,t}
+$$
+
+This methodology is used for revenue, COGS, inventory, CAPEX, PP&E,
+and gross profit. All inputs must use consistent currency and accounting
+definitions.
+
+Quarterly flow metrics (revenue, COGS, gross profit, and CAPEX) should
+represent individual fiscal quarters rather than cumulative year-to-date
+values. Inventory and PP&E are balance-sheet stocks, not quarterly flows.
+
+Aggregation is not intended to estimate the full size of the global
+semiconductor industry. It represents the selected company universe.
+
+#### Aggregate Growth and Acceleration
+
+For each comparison horizon $h$ (one quarter for QoQ or four quarters
+for YoY), use the matched constituent set:
+
+$$
+M_{A,t,h}^{X}=V_{A,t}^{X}\cap V_{A,t-h}^{X}
+$$
+
+$$
+g_{A,t,h}^{X}
+=
+\frac{\sum_{i\in M_{A,t,h}^{X}}X_{i,t}}
+{\sum_{i\in M_{A,t,h}^{X}}X_{i,t-h}}-1
+$$
+
+Each matched company must have comparable underlying fiscal periods
+separated by the intended horizon. Repeated stale reports do not
+constitute new quarterly observations.
+
+Growth of aggregated monetary values captures changes in economic
+activity and naturally gives greater influence to companies with larger
+prior-period monetary values. It is not the same as the unweighted
+average of company-level growth rates.
+
+$$
+a_{A,t,h}^{X}=g_{A,t,h}^{X}-g_{A,t-1,h}^{X}
+$$
+
+When calculating acceleration, use a common constituent set across both
+growth comparisons where feasible. Otherwise, flag changes in composition
+and exclude materially distorted observations from downstream analysis.
+
+YoY growth is the primary measure for cross-subsector comparisons,
+consistent with Section 3. QoQ growth remains available for shorter-term
+analysis.
+
+#### Aggregate Financial Ratios
+
+For ratios that represent an economic relationship between additive
+financial quantities, aggregate the numerator and denominator separately
+using the same valid constituents.
+
+$$
+Ratio_{A,t}
+=
+\frac{\sum_{i\in V_{A,t}^{Ratio}}Numerator_{i,t}}
+{\sum_{i\in V_{A,t}^{Ratio}}Denominator_{i,t}}
+$$
+
+This approach measures the ratio for the observed subsector as a whole,
+rather than the ratio of a typical company. For example, subsector
+gross margin is equivalent to a revenue-weighted average of company
+gross margins when revenues are positive.
+
+For changes in aggregate ratios, use comparable constituents across
+the relevant observation dates.
+
+#### Equal-Weighted Company Signals
+
+For company-level signals that do not have directly additive numerators
+and denominators, use an equal-weighted average across valid constituents:
+
+$$
+\overline{s}_{A,t}
+=
+\frac{1}{n_{A,t}^{s}}
+\sum_{i\in V_{A,t}^{s}}s_{i,t}
+$$
+
+This is appropriate for percentage consensus revisions, relative analyst
+dispersion, earnings surprises, and relative valuation signals.
+
+The equal-weighted average describes the typical constituent's signal
+rather than the total monetary exposure of the subsector.
+
+#### Alternative Aggregation and Breadth
+
+Use the following as supplementary measures or robustness checks when
+they add information:
+
+| Method | Formula | Economic Interpretation |
+| --- | --- | --- |
+| Median | $Median_{i\in V_{A,t}^{s}}(s_{i,t})$ | Typical constituent signal, less sensitive to extreme observations. |
+| Positive Breadth | $B_{A,t}^{s}=\frac{1}{n_{A,t}^{s}}\sum_{i\in V_{A,t}^{s}}\mathbf{1}(s_{i,t}>0)$ | Proportion of valid companies exhibiting positive signal values. |
+| Cross-Company Dispersion | $\sigma_{A,t}^{s}=\sqrt{\frac{1}{n_{A,t}^{s}-1}\sum_{i\in V_{A,t}^{s}}(s_{i,t}-\overline{s}_{A,t})^2}$ | Degree of disagreement or heterogeneity among companies. |
+
+Breadth is used for signed signals such as growth, acceleration,
+margin expansion, and consensus revisions. Cross-company dispersion
+requires at least two valid constituents.
+
+These supplementary measures are diagnostic, not mandatory additional
+signals for every company-level variable. Avoid generating redundant
+variants without a distinct economic rationale.
+
+### 2.2 Signal-Specific Aggregation Rules
+
+Apply the methodology in Section 2.1 to the existing company-level
+signals. The objective is to preserve the economic meaning of each
+signal, rather than apply one universal averaging rule.
+
+#### Growth and Acceleration
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Revenue, COGS, Inventory, CAPEX, and PP&E | Sum comparable USD values across valid constituents. |
+| QoQ and YoY Growth | Calculate growth from matched aggregate monetary values. |
+| QoQ and YoY Acceleration | Calculate changes in aggregate growth using comparable constituent coverage. |
+| Market Momentum | Equal-weight company-level cumulative USD total returns over the same observation window. Treat as a control rather than a direct supply-demand signal. |
+
+The market momentum aggregation represents an average constituent return,
+not a simulated or rebalanced subsector portfolio return.
+
+#### Inventory Dynamics
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Inventory YoY Growth | Calculate matched aggregate inventory growth. |
+| Inventory Absorption Gap | Calculate aggregate revenue YoY growth minus aggregate inventory YoY growth. |
+| COGS-Inventory Growth Gap | Calculate aggregate COGS YoY growth minus aggregate inventory YoY growth. |
+| Inventory Turnover | Divide aggregate quarterly COGS by aggregate average inventory. |
+| Days Inventory Outstanding | Calculate the ratio of aggregate average inventory to daily aggregate COGS. |
+| QoQ / YoY DIO Change | Calculate changes in aggregated DIO using comparable constituent coverage. |
+
+$$
+IT_{A,t}
+=
+\frac{\sum_i COGS_{i,t}}
+{\sum_i \overline{Inv}_{i,t}}
+$$
+
+$$
+DIO_{A,t}
+=
+\frac{\sum_i \overline{Inv}_{i,t}}
+{\sum_i COGS_{i,t}/D_{i,t}}
+$$
+
+Where $D_{i,t}$ is the number of days in each company's reporting period.
+Use only companies with valid COGS, current and preceding inventory,
+and reporting period length. The turnover ratio is meaningful only for
+comparable quarterly reporting durations.
+
+For companies with equal reporting durations, the DIO formula is
+equivalent to multiplying the aggregate inventory-to-COGS ratio by
+the common number of reporting days.
+
+For growth gaps, use a common valid constituent set across both metrics
+and comparison periods. Do not calculate inventory-based signals where
+inventory is missing or economically inappropriate.
+
+#### Profitability
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Gross Profit | Sum company gross profit across valid constituents. |
+| Gross Margin | Divide aggregate gross profit by aggregate revenue. |
+| QoQ / YoY Gross Margin Expansion | Calculate changes in aggregate gross margin. |
+| Gross Margin Acceleration | Calculate the change in aggregate YoY gross margin expansion. |
+
+$$
+GM_{A,t}=\frac{\sum_i GP_{i,t}}{\sum_i Revenue_{i,t}}
+$$
+
+All terms in the ratio and its historical changes must use comparable
+constituent coverage.
+
+#### Capacity Investment
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| CAPEX Growth and Acceleration | Calculate growth and acceleration of matched aggregate quarterly CAPEX. |
+| CAPEX Intensity | Divide aggregate quarterly CAPEX by aggregate revenue. |
+| CAPEX Intensity Change | Calculate YoY change in aggregate CAPEX intensity. |
+| PP&E YoY Growth | Calculate matched aggregate net PP&E growth. |
+| CAPEX-to-PP&E | Divide aggregate quarterly CAPEX by aggregate prior-quarter net PP&E. |
+| Revenue-PP&E Growth Gap | Subtract aggregate PP&E YoY growth from aggregate revenue YoY growth using a common constituent set. |
+
+$$
+CI_{A,t}
+=
+\frac{\sum_i CAPEX_{i,t}}{\sum_i Revenue_{i,t}}
+$$
+
+$$
+S_{A,t}^{Investment}
+=
+\frac{\sum_i CAPEX_{i,t}}{\sum_i PPE_{i,t-1}}
+$$
+
+Use the existing quarter-specific CAPEX field, `capex_period_usd`.
+CAPEX and PP&E remain financial proxies for investment and productive
+assets, not direct measures of semiconductor production capacity.
+
+#### Market Expectations
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Revenue / EPS / CAPEX Consensus Revisions | Equal-weight valid company-level revisions within each forecast horizon. |
+| Expected Quarterly / Annual Revenue Growth | Equal-weight company-level expected growth within the same forecast horizon. |
+| Revenue Growth Expectation Gap | Equal-weight company-level expectation gaps, each calculated relative to the same company's realized growth. |
+| Revenue / EPS Surprises | Equal-weight company-level surprises available by the observation date. |
+
+Do not sum raw EPS forecasts or EPS surprises across companies, since
+shares outstanding and per-share units differ.
+
+FQ1, FQ2, and FY1 must remain separate. Company-level revisions must
+compare estimates for the same target fiscal period, as specified
+in Section 1.5. The same relative horizon across companies may refer
+to different fiscal period end dates; aggregated signals therefore
+represent comparable forward horizons, not a single shared target date.
+
+For surprises, retain the latest available surprise per constituent
+only until the next relevant earnings event or the configured freshness
+limit. Flag observations with no new reporting activity rather than
+interpreting a carried-forward surprise as a new event.
+
+#### Analyst Uncertainty
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Relative Revenue / EPS Dispersion | Equal-weight valid company-level relative dispersions within each forecast horizon. |
+| Revenue / EPS Dispersion Change | Equal-weight valid company-level dispersion changes for matched forecast targets. |
+| Revenue / EPS Analyst Coverage | Record average analyst count and constituent coverage as reliability diagnostics. |
+
+Company-level dispersion requires at least two contributing analysts
+and a valid consensus denominator. Summing analyst counts does not
+measure the number of distinct analysts covering the subsector because
+an analyst may cover multiple constituents.
+
+#### Valuation
+
+| Signal | Aggregation Rule |
+| --- | --- |
+| Historical P/E | Median of valid positive company-level P/E ratios. |
+| Earnings Yield | Equal-weight valid company-level earnings yields; apply a consistent earnings eligibility rule. |
+| Historical Relative P/E | Equal-weight valid company-level relative P/E ratios. |
+| P/E Z-Score | Equal-weight valid company-level historical P/E z-scores. |
+| Sales Yield (Optional) | Ratio of aggregate point-in-time TTM revenue to aggregate market capitalization, if compatible data are available. |
+
+The median P/E is a typical-company valuation measure, not the P/E of
+an aggregate portfolio. Valuation and momentum signals are retained
+as controls rather than interpreted as direct measures of supply-demand
+conditions.
+
+#### Application Across Subsectors
+
+Apply these rules consistently across all six subsectors using the
+signals retained or required as dependencies following company-level
+exploratory analysis.
+
+Use economically relevant segment-level metrics only when they exist
+in the processed data and have consistent definitions and coverage.
+Otherwise, use the documented company-wide financial proxies. Do
+not infer missing segment quantities or assume consolidated CAPEX
+represents spending exclusively within the assigned subsector.
+
+A company or business segment must not be counted twice in combined
+manufacturing CAPEX or other cross-subsector aggregates.
+
+### 2.3 Constituent Coverage and Validation
+
+#### Constituent Coverage
+
+Track the number and proportion of eligible companies contributing to
+each aggregated metric or signal.
+
+$$
+Coverage_{A,t}^{X}
+=
+\frac{|V_{A,t}^{X}|}{|C_{A,t}|}
+$$
+
+For growth and ratio changes, compute coverage over the corresponding
+matched constituent set. Also record the number of selected companies
+that are not yet eligible or observable at each date.
+
+As an initial implementation rule, require at least two valid companies
+and at least two-thirds coverage of the eligible constituents for each
+aggregate signal. If fewer than two companies are eligible, return a
+missing aggregate and retain the individual company signal separately.
+This threshold is a proposed baseline and should be checked against
+historical coverage during the analysis period before being frozen
+for the testing period.
+
+Do not include a company in coverage denominators before it has entered
+the observable universe. An historically fixed research universe may
+still have survivorship and ex-post selection bias; document this
+limitation rather than assuming it is eliminated by coverage rules.
+
+#### Aggregation Diagnostics
+
+For each aggregate signal, retain:
+
+- Observation date and subsector.
+- Signal name, aggregation method, and underlying metric definitions.
+- Eligible and contributing constituent counts and identities.
+- Matched constituent coverage for growth or historical comparisons.
+- Constituent reporting dates and reporting ages for fundamental signals.
+- Missing-data and insufficient-coverage flags.
+- Largest constituent contribution to additive monetary metrics,
+  where meaningful.
+
+For nonnegative monetary metrics, constituent dominance can be measured
+using:
+
+$$
+Dominance_{A,t}^{X}
+=
+\max_{i\in V_{A,t}^{X}}\frac{X_{i,t}}{\sum_{j\in V_{A,t}^{X}}X_{j,t}}
+$$
+
+High dominance is not necessarily a defect: large companies can genuinely
+account for most of the observed economic activity. Flag dominance and
+compare against equal-weighted or median company-level signals when
+assessing whether the aggregate represents broad subsector conditions.
+
+#### Validation
+
+Perform a lightweight validation of the aggregated dataset:
+
+- Reconcile monetary sums and ratios against their constituent inputs.
+- Verify growth and acceleration formulas on matched historical periods.
+- Inspect missingness, constituent changes, reporting freshness, and
+  extreme observations.
+- Check that large changes reflect underlying company activity rather
+  than missing data, fiscal-period mismatches, or changes in coverage.
+- Verify that no future financial releases or consensus estimates enter
+  historical observations.
+- Confirm that signals required by Section 3 are produced consistently.
+- Compare any existing cross-subsector aggregation inputs against these
+  finalized rules; recalculate only affected cross-subsector signals
+  if the prior methodology differs.
+
+A separate exploratory report for each subsector is not required.
+Document aggregation diagnostics and any material exceptions in a
+consolidated validation summary, referring to the existing subsector
+exploratory notes for economic interpretation.
+
+Retain both the company-level and within-subsector datasets. A company-level
+signal that was deprioritized as a standalone predictor may still be
+required as an input to a retained aggregate or cross-subsector signal.
 
 ## 3. Cross-Subsector Signals
 
@@ -725,6 +1115,134 @@ metric definitions must be flagged for review.
 
 ## 4. Signal Standardization and Data Handling
 
+This section consolidates the common methodological rules used across
+company-level, within-subsector, and cross-subsector signals. Existing
+data preprocessing and signal-specific transformations in Sections 1
+and 3 should be reused rather than repeated.
+
 ### 4.1 Historical Standardization
+
+Preserve raw signal values for economic interpretation. Apply historical
+standardization only when required for a defined signal, comparisons
+across different units or historical volatility levels, or subsequent
+composite signal construction.
+
+For a signal $s_t$, define its rolling historical z-score as:
+
+$$
+z_t^s=\frac{s_t-\mu_{t-1,L}^{s}}{\sigma_{t-1,L}^{s}}
+$$
+
+$$
+\mu_{t-1,L}^{s}=\frac{1}{n}\sum_{k\in H_{t,L}}s_k
+$$
+
+$$
+\sigma_{t-1,L}^{s}
+=
+\sqrt{\frac{1}{n-1}\sum_{k\in H_{t,L}}
+(s_k-\mu_{t-1,L}^{s})^2}
+$$
+
+Where $H_{t,L}$ contains valid observations within the preceding $L$
+calendar periods, excludes the current observation, and $n=|H_{t,L}|$.
+
+- Standardize each company's or subsector's own time series independently.
+- Reuse the existing historical-standardization settings where already
+  implemented, including those used for Section 3.
+- For new comparable signals, use a consistent frequency-specific
+  lookback and minimum observation requirement. If no settings have been
+  established, a proposed baseline is 12 calendar quarters with at least
+  8 valid prior observations, or 36 calendar months with at least 24 valid
+  prior observations.
+- Return missing values if historical coverage is insufficient or historical
+  standard deviation is zero.
+- Store standardized values separately from the underlying unstandardized
+  values. Do not automatically standardize already standardized spreads
+  or average company z-scores as a substitute for standardizing an
+  aggregate economic metric.
+- Choose and document lookbacks, normalization conventions, and any
+  clipping thresholds using the analysis period only, then freeze those
+  choices before testing.
+- During testing, rolling estimates may update with observations that
+  have actually become available by each date, but must never include
+  future observations.
+
+The 2014 initialization period supplies historical observations where
+available. Signals requiring longer histories may have missing values
+early in the analysis period; do not backfill from later data.
+
+Historical z-scores measure deviations from historical conditions, not
+probabilities of positive or negative future returns. Composite scoring
+and any additional model-specific scaling are deferred until forecasting.
+
 ### 4.2 Missing Data
+
+Reuse the existing processed datasets, validity flags, original
+announcement dates, and company-level signal calculations.
+
+- Do not replace missing financial values or missing signals with zero.
+- Distinguish a genuine zero observation from unavailable data.
+- Return missing growth rates or ratios when their inputs are unavailable,
+  denominators are zero, or the denominator is economically invalid.
+- Flag unstable percentage changes when denominators are near zero;
+  use only pre-specified rules to determine eligibility.
+- Apply the matched-constituent and minimum-coverage rules in Section 2.3.
+- Do not fill missing historical observations using future reports,
+  subsequent consensus estimates, or full-sample interpolation.
+- Retain missing standardized values during the historical warm-up period.
+- Do not silently exclude unreliable or deprioritized company signals
+  when they remain necessary dependencies of retained aggregate signals.
+
+Maintain raw values and quality flags. Investigate extreme observations
+before excluding them, since genuine cyclical turning points may be
+economically meaningful. Do not apply global winsorization or imputation
+unless justified and specified using the analysis period.
+
+Any future model-specific imputation or scaling must be fitted only on
+the permitted historical data and documented in the forecasting methodology.
+
 ### 4.3 Temporal Alignment
+
+Maintain separate fiscal reporting periods and calendar observation
+dates throughout the signal pipeline.
+
+- Quarterly fundamental signals use the most recent eligible reported
+  fiscal-quarter information as of each calendar-quarter observation
+  date, not the fiscal quarter ending on that date if it is unreported.
+- Use original announcement dates and metric-specific availability dates
+  where available. Flag any reliance on a proxy announcement date.
+  Do not treat a value as point-in-time safe if its actual availability
+  cannot be established.
+- Use point-in-time historical vintages where available; subsequently
+  restated values must not be inserted into earlier observations.
+- Calculate company fundamental growth using comparable underlying
+  fiscal periods, then align to the common observation timeline.
+- Monthly expectations, uncertainty, market momentum, and valuation use
+  observations available at the monthly cutoff.
+- If combining monthly and quarterly signals, carry the most recently
+  available quarterly signal forward to monthly dates only after its
+  release, and retain its reporting age. A forward-carried signal is
+  not a new quarterly observation.
+- Use the latest applicable monthly observation available by a quarterly
+  cutoff for monthly-to-quarterly alignment; do not average overlapping
+  forecast target periods indiscriminately.
+- Flag stale observations using a documented maximum reporting age
+  appropriate to each metric and frequency. A repeated fiscal period
+  must not generate artificial growth or acceleration.
+- When only an announcement date is available without a release time,
+  use a conservative availability cutoff before any simulated trade
+  based on that information.
+
+Use 2014 as initialization, 2015–2021 as the analysis period, and
+2022–2026 as the testing period. Signal selection, aggregation choices,
+coverage thresholds, and model parameter selection should not use
+testing-period outcomes. Historical rolling inputs may cross the
+analysis/testing boundary using only information available at each
+observation date.
+
+No additional full preprocessing pass is required unless validation
+identifies an inconsistency. Section 4 primarily establishes how
+existing transformations, missingness rules, and temporal alignment
+should be applied consistently to the final signal panel.
+
