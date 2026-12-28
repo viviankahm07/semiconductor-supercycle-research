@@ -3,6 +3,8 @@
 # src/preprocessing/organize_fundamentals.py.
 data/raw/
 data/processed/
+# Signals derived from the licensed data (regenerate: src/signal_engineering/run_company_signals.py)
+data/signals/
 data/**/*.tmp/
 
 # Python
