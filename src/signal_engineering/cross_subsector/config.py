@@ -25,21 +25,24 @@ INPUTS = {
     "company_quarterly": COMPANY_DIR / "quarterly_signals.csv",
     "company_schema": COMPANY_DIR / "signal_schema.csv",
     "company_coverage": COMPANY_DIR / "coverage_summary.csv",
-    "fundamentals": base.INPUTS["quarterly"],                # monetary CAPEX (standalone period, USD)
+    "fundamentals": base.INPUTS["quarterly"],                # data snapshot date (timeline end)
     "companies": base.INPUTS["companies"],                   # authoritative company -> subsector mapping
+    # Section 2 aggregates (run_within_subsector_signals.py), incl. combined manufacturing CAPEX
+    "within_quarterly": ROOT / "data" / "signals" / "within_subsector" / "quarterly_signals.csv",
 }
 OUTPUTS = {
     "signals": OUT_DIR / "cross_subsector_signals.csv",       # long: observation date x signal
     "panel": OUT_DIR / "cross_subsector_panel.csv",           # wide: observation date x signal value
-    "subsector_inputs": OUT_DIR / "subsector_inputs.csv",     # provisional aggregated metrics + z-score stats
-    "constituents": OUT_DIR / "subsector_constituents.csv",   # every company observation used / excluded
-    "manufacturing_capex": OUT_DIR / "combined_manufacturing_capex.csv",
+    "subsector_inputs": OUT_DIR / "subsector_inputs.csv",     # Section 2 aggregates consumed + z-score stats
     "dependencies": OUT_DIR / "signal_dependencies.csv",
     "coverage": OUT_DIR / "coverage_summary.csv",
     "validation": OUT_DIR / "validation_issues.csv",
 }
 # Inputs that must be byte-identical before and after a run.
-PROTECTED = [base.RAW_DIR, base.PROCESSED_DIR, COMPANY_DIR]
+PROTECTED = [base.RAW_DIR, base.PROCESSED_DIR, COMPANY_DIR, ROOT / "data" / "signals" / "within_subsector"]
+# Outputs of the superseded provisional pipeline, removed after a successful run (now produced, with
+# constituent detail, by the within-subsector stage).
+OBSOLETE_OUTPUTS = [OUT_DIR / "subsector_constituents.csv", OUT_DIR / "combined_manufacturing_capex.csv"]
 
 # --------------------------------------------------------------------------- #
 # Universe (order only; membership always comes from companies.csv)
@@ -83,14 +86,12 @@ STALE_DAYS = base.FUNDAMENTALS_STALE_DAYS                # 135: preprocessing el
 EXCLUDE_STALE = True
 
 # --------------------------------------------------------------------------- #
-# Provisional aggregation (Section 2 not finalized)
+# Within-subsector inputs: Section 2 methodology (finalized), not computed here
 # --------------------------------------------------------------------------- #
-AGGREGATION_METHOD = "provisional_equal_weight_v0"
-AGGREGATION_DESCRIPTION = ("PROVISIONAL: equal-weighted mean of valid company-level values (growth rates, "
-                           "accelerations, changes in ratios); not the Section 2 methodology")
-MIN_CONSTITUENTS = 2
-MIN_COVERAGE_FRACTION = 0.5
-MIN_COVERAGE_OVERRIDES: dict[str, tuple[int, float]] = {}   # subsector -> (min constituents, min fraction)
+AGGREGATION_METHOD = "section2_matched_aggregate"
+AGGREGATION_DESCRIPTION = ("Section 2: growth / acceleration of matched aggregate monetary values, change in "
+                           "aggregated DIO, coverage >= 2 companies and 2/3 of eligible constituents "
+                           "(data/signals/within_subsector)")
 # Constituent fiscal period ends further apart than this are flagged
 # mixed_reporting_periods (companies with different fiscal calendars).
 REPORTING_PERIOD_SPREAD_FLAG_DAYS = 100
@@ -102,42 +103,43 @@ REPORTING_PERIOD_SPREAD_FLAG_DAYS = 100
 LOOKBACK_L = 12
 MIN_HISTORY = 8
 STD_DDOF = 1
+# Section 4.1: H_(t,L) = valid observations within the preceding L calendar quarters ("calendar");
+# "observations" = the preceding L distinct observations (the rule used before Section 4 was finalized).
+STANDARDIZATION_WINDOW = "calendar"
 
 UNRESOLVED = {
-    "CS-U01": ("LOOKBACK_L / MIN_HISTORY / STD_DDOF", f"{LOOKBACK_L} / {MIN_HISTORY} / {STD_DDOF}",
-               "Section 3 defines z with the preceding L observations but does not set L, the minimum history "
-               "or the standard-deviation convention. Same values for every metric (consistent lookback)."),
-    "CS-U02": ("MIN_CONSTITUENTS / MIN_COVERAGE_FRACTION", f"{MIN_CONSTITUENTS} / {MIN_COVERAGE_FRACTION}",
-               "'Sufficient constituent coverage' is required but not quantified."),
-    "CS-U03": ("subsector acceleration", "mean of company-level native accelerations",
-               "a_(A,t) = g_(A,t) - g_(A,t-1). Implemented as the equal-weighted mean of company accelerations "
-               "computed on consecutive native fiscal quarters (revenue_accel_yoy etc.), not as the difference of "
-               "the aggregated series between calendar observation dates, which would mix constituent changes and "
-               "repeated snapshots into the acceleration. The two coincide only when every constituent reports a "
-               "new quarter at every observation date and the constituent set is unchanged."),
-    "CS-U04": ("combined CAPEX base period", "matched sample, native fiscal lag",
-               "CAPEX^Mfg_(t-4) is formed from the SAME companies' standalone CAPEX four fiscal quarters before "
-               "the quarter each contributes at t (matched sample), rather than the aggregate observed at calendar "
-               "observation t-4, whose constituents may differ. Acceleration uses the same matched sample at "
-               "fiscal t-1 and t-5."),
+    "CS-U01": ("LOOKBACK_L / MIN_HISTORY / STD_DDOF / window", f"{LOOKBACK_L} / {MIN_HISTORY} / {STD_DDOF} / "
+               f"{STANDARDIZATION_WINDOW}",
+               "Section 4.1 baseline (12 calendar quarters, at least 8 valid prior observations, sample SD) reused; "
+               "the window is now the preceding L calendar quarters as 4.1 defines H_(t,L) (WS-A08), previously the "
+               "preceding L distinct observations."),
+    "CS-U02": ("coverage", "RESOLVED by Section 2.3",
+               "Within-subsector inputs require >= 2 valid companies and >= 2/3 of eligible constituents "
+               "(within_subsector config); no separate Section 3 threshold."),
+    "CS-U03": ("subsector acceleration", "RESOLVED by Section 2.1 (WS-A01)",
+               "a_(A,t) = g_(A,t) - g_(A,t-1) of the matched aggregate, both growth comparisons on one common "
+               "constituent set (native fiscal lags), replacing the mean of company accelerations."),
+    "CS-U04": ("combined CAPEX base period", "RESOLVED by Section 2.1",
+               "Combined manufacturing CAPEX uses the Section 2 matched aggregate: the same companies' standalone "
+               "CAPEX at native fiscal f and f-4 (f-1, f-5 for acceleration), with each manufacturing subsector "
+               "meeting the 2.3 coverage rule."),
     "CS-U05": ("distinct observations for rolling statistics", "constituent signature",
                "An observation is a repeat when its set of (company, fiscal period) constituents was already used by "
-               "an earlier observation; repeats are excluded from rolling means/SDs. An observation in which at "
-               "least one constituent reports a new fiscal period counts as distinct."),
+               "an earlier observation; repeats are excluded from rolling means/SDs (4.3: a forward-carried value is "
+               "not a new observation)."),
     "CS-U06": ("timeline end", "last calendar quarter end <= data snapshot date",
                "The testing period ends 2026-12-31, but observations after the data snapshot would use an "
                "incomplete information set."),
-    "CS-U07": ("subsector DIO change", "mean of company dio_change_yoy",
-               "Delta DIO_(B,t) = DIO_(B,t) - DIO_(B,t-4) requires a subsector DIO. Provisionally the mean of "
-               "company-level YoY DIO changes (a change in a financial ratio), not DIO of aggregated inventory "
-               "and COGS."),
+    "CS-U07": ("subsector DIO change", "RESOLVED by Section 2.2",
+               "Delta DIO_(B,t) = DIO_(B,t) - DIO_(B,t-4) of aggregated DIO (sum of average inventory / sum of daily "
+               "COGS) on matched constituents, replacing the mean of company DIO changes."),
     "CS-U08": ("EXCLUDE_STALE", EXCLUDE_STALE,
                "Preprocessing marks fundamentals older than 135 days as ineligible. Because fiscal Q4 balance-sheet/"
                "cash-flow data becomes available at period end + 90 days (rolled to the next trading session), Q3 "
                "data is 137-138 days old at the 2018-03, 2019-03 and 2024-03 observation dates (also 2016-03 and "
                "2017-03 for packaging), so excluding stale data removes those observations for inventory, PP&E, "
-               "CAPEX and DIO metrics (flag insufficient_coverage_due_to_stale). Setting False keeps observations up "
-               "to the 200-day maximum age, flagged stale_constituent_included."),
+               "CAPEX and DIO metrics. Setting False keeps observations up to the 200-day maximum age (applies to "
+               "the within-subsector stage, which shares this switch)."),
 }
 
 # Static review flags (Section 3.4: signals dependent on unreliable data or

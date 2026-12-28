@@ -3,17 +3,16 @@
     python3 src/signal_engineering/run_cross_subsector_signals.py            # compute, validate, write
     python3 src/signal_engineering/run_cross_subsector_signals.py --dry-run  # compute and validate, write nothing
 
-Specification: project-notes/signal-engineering.md, Section 3.
-Inputs (read-only): data/signals/company_level/quarterly_signals.csv (native
-fiscal-period growth rates), data/processed/panels/quarterly_fundamentals_panel.csv
-(standalone USD CAPEX for combined manufacturing CAPEX),
+Specification: project-notes/supply-demand-signal-engineering.md, Section 3 (Section 4.1 standardization).
+Inputs (read-only): data/signals/within_subsector/quarterly_signals.csv (Section 2
+aggregates, incl. combined manufacturing CAPEX; run run_within_subsector_signals.py
+first), data/processed/panels/quarterly_fundamentals_panel.csv (data snapshot date),
 data/processed/metadata/companies.csv (company -> subsector).
 Outputs: data/signals/cross_subsector/*.csv
 
-Pipeline: calendar-quarter timeline -> company as-of snapshots (temporal
-alignment) -> PROVISIONAL within-subsector aggregation (swappable) + combined
-manufacturing CAPEX (monetary sum) -> rolling standardization -> 3.1, 3.2, 3.3
-spreads -> dependency registry -> validation -> coverage -> write.
+Pipeline: calendar-quarter timeline -> finalized Section 2 subsector inputs
+(interface contract) -> rolling standardization (4.1 calendar window) -> 3.1,
+3.2, 3.3 spreads -> dependency registry -> validation -> coverage -> write.
 
 Raw data, processed data and company-level signal outputs are hashed before
 and after the run; any change fails the run. Nothing is written when a critical
@@ -33,14 +32,13 @@ if str(SRC) not in sys.path:
 
 import pandas as pd  # noqa: E402
 
-from signal_engineering import config as base  # noqa: E402
 from signal_engineering.common import Issues, SignalError, hash_tree, load_inputs, log, write_csv  # noqa: E402
 from signal_engineering.cross_subsector import (capacity_investment, config, demand_transmission,  # noqa: E402
-                                                dependencies, imbalances, manufacturing_capex, standardization,
+                                                dependencies, finalized_inputs, imbalances, standardization,
                                                 timeline, validation)
-from signal_engineering.cross_subsector.aggregation import ProvisionalEqualWeightAggregator, aggregate_all  # noqa: E402
 from signal_engineering.cross_subsector.interface import SeriesPanel  # noqa: E402
 
+SPEC_DOC = config.ROOT / "project-notes" / "supply-demand-signal-engineering.md"
 FAMILIES = [demand_transmission, imbalances, capacity_investment]
 
 
@@ -52,8 +50,6 @@ def needed_series(relationships) -> list[tuple[str, str, str]]:
     need: list[tuple[str, str, str]] = []
     for r in relationships:
         for leg in (r.first, r.second):
-            if leg.subsector == config.COMBINED:
-                continue
             forms = ["g"] + (["a"] if "acceleration" in r.transforms else [])
             for f in forms:
                 if (leg.subsector, leg.metric, f) not in need:
@@ -63,23 +59,23 @@ def needed_series(relationships) -> list[tuple[str, str, str]]:
 
 def load(issues: Issues) -> dict:
     data = load_inputs({"quarterly": config.INPUTS["fundamentals"], "companies": config.INPUTS["companies"]})
-    q = pd.read_csv(config.INPUTS["company_quarterly"], low_memory=False,
-                    parse_dates=["fiscal_period_end", "available_date"])
-    log.info("  loaded company signals %d rows", len(q))
+    path = config.INPUTS["within_quarterly"]
+    if not path.exists():
+        raise SignalError(f"{path.relative_to(config.ROOT)} missing: run run_within_subsector_signals.py first")
+    ws = pd.read_csv(path, low_memory=False, parse_dates=["obs_date", "available_date"])
+    log.info("  loaded within-subsector aggregates %d rows", len(ws))
     comp = data["companies"]
     known = set(config.SUBSECTORS)
     if set(comp["subsector"]) != known:
         raise SignalError(f"companies.csv subsectors {sorted(set(comp['subsector']))} != expected {sorted(known)}")
-    if not set(q["ric"]) <= set(comp["ric"]):
-        raise SignalError("company signals contain companies absent from companies.csv")
-    mism = q[["ric", "subsector"]].drop_duplicates().merge(comp[["ric", "subsector"]], on="ric", suffixes=("", "_meta"))
-    if (mism["subsector"] != mism["subsector_meta"]).any():
-        raise SignalError("company-level subsector labels differ from companies.csv")
-    return {"fund": data["quarterly"], "companies": comp, "qsig": q}
+    if not set(ws["subsector"]) <= known | {config.COMBINED}:
+        raise SignalError("within-subsector aggregates contain an unknown subsector")
+    return {"fund": data["quarterly"], "companies": comp, "within": ws}
 
 
-def compute(data: dict, issues: Issues, aggregator=None) -> dict:
-    aggregator = aggregator or ProvisionalEqualWeightAggregator()
+def compute(data: dict, issues: Issues, series: pd.DataFrame | None = None) -> dict:
+    """``series``: any subsector input frame satisfying interface.SERIES_COLUMNS; default = the Section 2
+    within-subsector aggregates. The Section 3 formulas do not depend on how it was built."""
     rels = all_relationships()
     snapshot = data["fund"]["is_available_date"].max()
     tl = timeline.calendar_timeline(snapshot)
@@ -89,16 +85,10 @@ def compute(data: dict, issues: Issues, aggregator=None) -> dict:
                f"{snapshot.date()} (CS-U06)", n=len(tl))
 
     need = needed_series(rels)
-    signals_needed = sorted({config.METRICS[m][f] for _, m, f in need})
-    log.info("Temporal alignment: %d company-level signals as of each observation date", len(signals_needed))
-    snaps = timeline.signal_snapshots(data["qsig"], signals_needed, tl, data["companies"])
-
-    log.info("Within-subsector aggregation: %s (%d series)", aggregator.method, len(need))
-    series = aggregate_all(aggregator, snaps, data["companies"], need)
-    log.info("Combined manufacturing CAPEX (monetary sum, matched sample)")
-    mfg_series, mfg_detail, mfg_snaps = manufacturing_capex.combined_capex(data["fund"], data["companies"], tl, issues)
-    series = pd.concat([series, mfg_series], ignore_index=True)
-    log.info("Standardization: L=%d, min history=%d", config.LOOKBACK_L, config.MIN_HISTORY)
+    if series is None:
+        log.info("Subsector inputs: Section 2 within-subsector aggregates (%d series)", len(need))
+        series = finalized_inputs.load_series(data["within"], need, tl)
+    log.info("Standardization: L=%d calendar quarters, min history=%d", config.LOOKBACK_L, config.MIN_HISTORY)
     series = standardization.standardize_all(series)
     series["research_period"] = timeline_period(series["obs_date"])
 
@@ -108,13 +98,7 @@ def compute(data: dict, issues: Issues, aggregator=None) -> dict:
     log.info("Cross-subsector signals: %d signals x %d observation dates", sig["signal"].nunique(), len(tl))
 
     reg = dependencies.registry(rels, sig)
-    constituents = pd.concat([
-        snaps.assign(component="subsector_aggregation"),
-        mfg_snaps.assign(component="combined_manufacturing_capex"),
-    ], ignore_index=True, sort=False)
-    mfg_detail["research_period"] = timeline_period(mfg_detail["obs_date"])
-    return {"series": series, "signals": sig, "registry": reg, "constituents": constituents,
-            "mfg_detail": mfg_detail, "timeline": tl, "relationships": rels}
+    return {"series": series, "signals": sig, "registry": reg, "timeline": tl, "relationships": rels}
 
 
 def timeline_period(d: pd.Series) -> pd.Series:
@@ -158,15 +142,13 @@ def run(args) -> int:
     issues = Issues()
     for k, (param, val, why) in config.UNRESOLVED.items():
         issues.add("warning", "unresolved_parameter", f"{k} {param} = {val}: {why}")
-    issues.add("warning", "provisional_aggregation", f"{config.AGGREGATION_METHOD}: {config.AGGREGATION_DESCRIPTION}. "
-               "Section 2 (within-subsector aggregation) is not finalized; replace the aggregator without changing "
-               "Section 3 formulas.")
+    issues.add("info", "aggregation_method", f"{config.AGGREGATION_METHOD}: {config.AGGREGATION_DESCRIPTION}")
     data = load(issues)
     res = compute(data, issues)
 
     log.info("Validation")
-    validation.run_checks(res["series"], res["signals"], res["relationships"], res["registry"], res["mfg_detail"],
-                          data["companies"], base.SPEC_DOC.read_text(encoding="utf-8"), issues)
+    validation.run_checks(res["series"], res["signals"], res["relationships"], res["registry"], data["within"],
+                          data["companies"], SPEC_DOC.read_text(encoding="utf-8"), issues)
     validation.stale_impact(res["series"], issues)
     cov = coverage(res)
     after = {}
@@ -187,14 +169,13 @@ def run(args) -> int:
 
     log.info("Writing outputs to %s", config.OUT_DIR.relative_to(config.ROOT))
     out = config.OUTPUTS
-    cons_cols = ["component", "obs_date", "subsector", "ric", "signal", "status", "value", "fiscal_period_end",
-                 "fiscal_year", "fiscal_quarter", "available_date", "info_age_days", "period_age_days", "stale",
-                 "repeated_snapshot", "company_signal_flags", "capex_t0", "capex_t1", "capex_t4", "capex_t5"]
-    cons = res["constituents"].reindex(columns=cons_cols)
     for df, key in ((res["signals"], "signals"), (wide(res["signals"]), "panel"), (res["series"], "subsector_inputs"),
-                    (cons, "constituents"), (res["mfg_detail"], "manufacturing_capex"),
                     (res["registry"], "dependencies"), (cov, "coverage"), (iss, "validation")):
         write_csv(df, out[key], args.dry_run, write_root=config.WRITE_ROOT)
+    for p in config.OBSOLETE_OUTPUTS:
+        if p.exists() and not args.dry_run:
+            p.unlink()
+            log.info("  removed obsolete provisional output %s", p.relative_to(config.ROOT))
     log.info("Done in %.1fs | issues: %s", time.time() - t0, iss["severity"].value_counts().to_dict())
     return 0
 

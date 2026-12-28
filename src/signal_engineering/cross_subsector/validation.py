@@ -14,7 +14,7 @@ TOL = 1e-12
 
 
 def run_checks(series: pd.DataFrame, signals: pd.DataFrame, relationships, registry: pd.DataFrame,
-               mfg_detail: pd.DataFrame, companies: pd.DataFrame, spec_text: str, issues: Issues) -> None:
+               within: pd.DataFrame, companies: pd.DataFrame, spec_text: str, issues: Issues) -> None:
     # 1. Interface contract and point-in-time of subsector inputs.
     try:
         validate_series(series)
@@ -28,17 +28,32 @@ def run_checks(series: pd.DataFrame, signals: pd.DataFrame, relationships, regis
         issues.add("critical", "z_window", "z-score window includes the current or a later observation")
     if (series.loc[z, "z_n_history"] < config.MIN_HISTORY).any():
         issues.add("critical", "z_min_history", "z-score computed with fewer than MIN_HISTORY observations")
-    # Repeated snapshots never inflate the history count.
+    # History = distinct (non-repeat) valid observations inside the preceding L calendar quarters (4.1).
     for key, g in series[series["form"] == "g"].groupby(["subsector", "metric"]):
-        g = g.sort_values("obs_date")
-        distinct = (g["value"].notna() & ~g["is_repeat_observation"].astype(bool)).cumsum().shift(1).fillna(0)
-        if (g["z_n_history"] > np.minimum(distinct, config.LOOKBACK_L) + TOL).any():
-            issues.add("critical", "z_repeat_exclusion", "history count exceeds distinct prior observations",
-                       signal=".".join(key))
-    sub = series[series["subsector"] != config.COMBINED]
-    bad = sub["value"].notna() & ~sub["coverage_sufficient"].astype(bool)
+        g = g.sort_values("obs_date").reset_index(drop=True)
+        usable = g["value"].notna() & ~g["is_repeat_observation"].astype(bool)
+        for i, r in g[g["z"].notna()].iterrows():
+            start = r["obs_date"] - pd.offsets.QuarterEnd(config.LOOKBACK_L)
+            n_exp = int((usable & (g["obs_date"] >= start) & (g["obs_date"] < r["obs_date"])).sum())
+            if int(r["z_n_history"]) != n_exp or r["z_history_start"] < start:
+                issues.add("critical", "z_window", "z history differs from the 4.1 calendar window",
+                           signal=".".join(key), first_date=r["obs_date"])
+                break
+    bad = series["value"].notna() & ~series["coverage_sufficient"].astype(bool)
     if bad.any():
         issues.add("critical", "coverage_rule", "aggregated value present despite insufficient coverage", n=int(bad.sum()))
+    # Consistency with the finalized within-subsector aggregates (values consumed unchanged).
+    w = within.set_index(["obs_date", "subsector", "signal"])["value"]
+    names = series["metric"].map(lambda m: config.METRICS[m]["g"]).where(
+        series["form"] == "g", series["metric"].map(lambda m: config.METRICS[m]["a"]))
+    ref = w.reindex(pd.MultiIndex.from_arrays([series["obs_date"], series["subsector"], names])).to_numpy()
+    same = (np.isclose(series["value"].to_numpy(dtype=float), ref.astype(float), rtol=0, atol=0, equal_nan=True))
+    if not same.all():
+        issues.add("critical", "finalized_inputs", "Section 3 inputs differ from the within-subsector aggregates",
+                   n=int((~same).sum()))
+    else:
+        issues.add("info", "finalized_inputs", f"{len(series)} Section 3 inputs equal the Section 2 within-subsector "
+                   "aggregates", n=len(series))
 
     # 2. Signals: point in time, inputs, arithmetic.
     v = signals["value"].notna()
@@ -75,23 +90,21 @@ def run_checks(series: pd.DataFrame, signals: pd.DataFrame, relationships, regis
             issues.add("warning", "spec_relationship_title", f"relationship title not found in specification: {r.title}",
                        signal=r.name)
 
-    # 4. Combined manufacturing CAPEX.
+    # 4. Combined manufacturing CAPEX: manufacturing constituents only, none counted twice, USD basis.
     if companies["ric"].duplicated().any():
         issues.add("critical", "combined_capex_double_count", "a company appears in more than one subsector")
     mfg = set(companies.loc[companies["subsector"].isin(config.MANUFACTURING_SUBSECTORS), "ric"])
     nonusd = companies[companies["ric"].isin(mfg) & (companies["fundamentals_currency"] != "USD")]
     if len(nonusd):
         issues.add("critical", "combined_capex_currency", f"non-USD fundamentals basis: {nonusd['ric'].tolist()}")
-    for _, r in mfg_detail.iterrows():
+    comb = series[(series["subsector"] == config.COMBINED) & series["value"].notna()]
+    for _, r in comb.iterrows():
         rics = [c.split("@")[0] for c in r["constituents"].split(";") if c]
         if len(rics) != len(set(rics)) or not set(rics) <= mfg:
             issues.add("critical", "combined_capex_constituents", "duplicate or non-manufacturing constituent",
                        first_date=r["obs_date"])
-    gm = mfg_detail[(mfg_detail["form"] == "g") & mfg_detail["value"].notna()]
-    recon = gm["sum_capex_t0_usd"] / gm["sum_capex_t4_usd"] - 1 - gm["value"]
-    if (recon.abs() > 1e-9).any():
-        issues.add("critical", "combined_capex_arithmetic", "combined growth != sum_t / sum_(t-4) - 1")
-    issues.add("info", "combined_capex", f"{len(gm)} observation dates with combined manufacturing CAPEX growth")
+    issues.add("info", "combined_capex", f"{int((comb['form'] == 'g').sum())} observation dates with combined "
+               "manufacturing CAPEX growth (Section 2 matched aggregate over foundries, memory, packaging & testing)")
 
 
 def stale_impact(series: pd.DataFrame, issues: Issues) -> None:
