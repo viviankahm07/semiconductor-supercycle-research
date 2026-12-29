@@ -21,3 +21,8 @@ __pycache__/
 
 # Exploratory-analysis figures derived from licensed Refinitiv data (regenerate: src/exploratory_analysis/run_exploratory_analysis.py)
 project-notes/exploratory_analysis*/figures/
+
+# Temporal supply chain modelling outputs and figures derived from licensed Refinitiv data
+# (regenerate: python3 src/temporal_modelling/run_temporal_analysis.py)
+data/temporal/
+project-notes/temporal-analysis/figures/
