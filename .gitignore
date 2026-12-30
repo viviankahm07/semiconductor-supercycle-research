@@ -1,33 +1,100 @@
-# Licensed Refinitiv / LSEG data: do not commit or redistribute.
-# Regenerate with src/scripts/collect_fundamentals.py and
-# src/preprocessing/organize_fundamentals.py.
-data/raw/
-data/processed/
-# Signals derived from the licensed data (regenerate: src/signal_engineering/run_company_signals.py)
-data/signals/
-data/**/*.tmp/
+# ============================================================
+# Licensed LSEG / Refinitiv Data
+# ============================================================
 
+# All raw, processed and derived datasets
+/data/*
+!/data/README.md
+!/data/.gitkeep
+
+# Legacy data directories and collection backups
+/src/scripts/data/
+
+# ============================================================
+# Private Research Results
+# ============================================================
+
+/private-results/
+
+# Exploratory analysis and figures
+/project-notes/exploratory_analysis*/
+
+# Temporal supply chain results and figures
+/project-notes/temporal-analysis/
+
+# Forecasting results, diagnostics and figures
+/project-notes/forecasting-analysis/
+
+# ============================================================
+# Credentials and Local Configuration
+# ============================================================
+
+.env
+.env.*
+!.env.example
+
+lseg-data.config.json
+refinitiv-data.config.json
+eikon-data.config.json
+credentials.json
+secrets.json
+
+# ============================================================
+# Generated Model Artifacts
+# ============================================================
+
+*.nc
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.npz
+
+# ============================================================
 # Python
+# ============================================================
+
 __pycache__/
 *.py[cod]
 .venv/
+venv/
+ENV/
+*.egg-info/
+build/
+dist/
+
+# ============================================================
+# Testing and Coverage
+# ============================================================
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# Jupyter
+# ============================================================
+
 .ipynb_checkpoints/
 
-# OS / editor
+# ============================================================
+# Operating System and Editor
+# ============================================================
+
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-# Tests
-.pytest_cache/
+# ============================================================
+# Temporary Files and Logs
+# ============================================================
 
-# Exploratory-analysis figures derived from licensed Refinitiv data (regenerate: src/exploratory_analysis/run_exploratory_analysis.py)
-project-notes/exploratory_analysis*/figures/
-
-# Temporal supply chain modelling outputs and figures derived from licensed Refinitiv data
-# (regenerate: python3 src/temporal_modelling/run_temporal_analysis.py)
-data/temporal/
-project-notes/temporal-analysis/figures/
-
-# Forecasting dataset preparation outputs and figures derived from licensed Refinitiv data
-# (regenerate: python3 src/forecasting/run_dataset_preparation.py)
-data/forecasting/
-project-notes/forecasting-analysis/figures/
+*.tmp
+*.log
+*.bak
+*.swp
