@@ -2,6 +2,15 @@
 
 **Proposed Version 1 specification — pending analysis-only coverage verification.** No model fitting or return outcome evaluation performed.
 
+## Provenance of `source_hashes`
+
+`source_hashes` in `config/forecasting_features.json` records the SHA-256 of the files used when the registry was
+written. They identify the **original private research artifacts**, including licensed-data derivatives such as
+`signal_schema.csv` and the unsanitized versions of the temporal configurations. They are kept as provenance. `signal_selection.json`
+is unchanged and still matches its hash; the other files are absent or sanitized here and are not expected to match. No pipeline stage validates against them. The same applies to
+`source_documents` and `source_document` entries in `config/` that point to `project-notes/exploratory_analysis.md/`:
+those notes are private and are not distributed.
+
 ## 1. Methodology
 
 Each observation represents one semiconductor subsector at a month-end. Use the existing point-in-time equal-weighted panel. Hyperscalers provide explanatory signals only. The original Retain decisions remain unchanged. A compact, economically comparable model is preferred to forced inclusion of every retained signal.

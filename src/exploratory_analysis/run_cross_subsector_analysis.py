@@ -186,10 +186,8 @@ def overview() -> list[str]:
         f"**Reconciliation with the earlier provisional inputs ({rc['date']}).** The cross-subsector signals were "
         "first built on a provisional equal-weighted aggregation and were recalculated once the Section 2 "
         f"aggregates were final. All {rc['n_signals']} signals changed. Valid-observation counts were "
-        f"unchanged. The mean absolute change relative to the mean absolute provisional value ranged from "
-        f"{rc['rel_change_min']:.2f} to {rc['rel_change_max']:.2f} (median {rc['rel_change_median']:.2f}), and "
-        f"{rc['sign_flips']} of {rc['paired_obs']} paired analysis-period observations changed sign. The largest "
-        "changes were in " + ", ".join(f"`{x.split(' ')[0]}` {x.split(' ')[1]}" for x in rc["largest"]) + ". "
+        "unchanged; signal magnitudes and some signs changed. The largest relative changes were in "
+        + ", ".join(f"`{x}`" for x in rc["largest"]) + ". "
         "This document was written only after the reconciliation, so every observation below is based on the "
         "Section 2 inputs and no earlier observation or decision needs review.", "",
         "### 1.3 Reading the figures", "",

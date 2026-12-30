@@ -4,8 +4,8 @@ Research periods, staleness limits and paths are taken from the preprocessing
 configuration (imported read-only) so both stages share one convention.
 
 Every parameter in the "UNRESOLVED" block is a methodological choice that the
-signal engineering document (project-notes/signal-engineering.md) does not
-specify. Each is configurable, reported in the run log and in
+signal engineering document (project-notes/supply-demand-signal-engineering.md)
+does not specify. Each is configurable, reported in the run log and in
 validation_issues.csv, and was NOT tuned on historical returns.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ ROOT = pp.ROOT
 PROCESSED_DIR = pp.PROCESSED_DIR
 RAW_DIR = pp.RAW_DIR
 OUT_DIR = ROOT / "data" / "signals" / "company_level"
-SPEC_DOC = ROOT / "project-notes" / "signal-engineering.md"
+SPEC_DOC = ROOT / "project-notes" / "supply-demand-signal-engineering.md"
 
 INPUTS = {
     "quarterly": PROCESSED_DIR / "panels" / "quarterly_fundamentals_panel.csv",
