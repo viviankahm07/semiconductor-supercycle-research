@@ -56,7 +56,7 @@
   "execution_convention": {
     "information_cutoff": "end of the calendar month-end day (features use information available on or before the month-end date, including that day's closes)",
     "portfolio_formation_date": "calendar month-end (weights and eligibility fixed from information available then)",
-    "execution_date": "close of the next eligible trading session strictly after the month-end, on each company's own exchange calendar (probabalistic-forecasting.md: 'the next eligible trading-session close')",
+    "execution_date": "close of the next eligible trading session strictly after the month-end, on each company's own exchange calendar (probabilistic-forecasting.md: 'the next eligible trading-session close')",
     "holding_period": "from the execution close after month-end t to the execution close after month-end t+1",
     "return_availability_date": "execution close of the last holding period (latest across constituents)",
     "max_execution_delay_days": 10,

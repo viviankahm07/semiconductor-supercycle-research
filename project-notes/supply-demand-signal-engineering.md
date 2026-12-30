@@ -819,7 +819,7 @@ pricing, product mix, market share, and customer exposure rather than
 delayed demand transmission alone.
 
 The direction and duration of transmission will be investigated
-through lead-lag analysis in the temporal supply chain modeling section.
+through lead-lag analysis in the temporal supply chain modelling section.
 
 ### 3.2 Supply-Demand Imbalances
 

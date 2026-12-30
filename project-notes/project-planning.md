@@ -1,4 +1,4 @@
-`# Project Planning
+# Project Planning
 ## Section 1: Data 
 
 ### Subsectors & Companies) 
@@ -7,13 +7,13 @@
 - **Memory:** SK Hynix, Micron (MU), Samsung Electronics
 - **Foundries:** TSMC (TSM), Intel (INTC), GlobalFoundries (GFS)
 - **Packaging & testing:** ASE Technology (ASX), Amkor (AMKR), JCET 
-- **Semiconductor manufacturing equipment:** ASML (ASML), Applied Mateirals (AMAT), Lam Research (LRCX), KLA (KLAC), Tokyo Electron, ACM Research (ACMR) 
+- **Semiconductor manufacturing equipment:** ASML (ASML), Applied Materials (AMAT), Lam Research (LRCX), KLA (KLAC), Tokyo Electron, ACM Research (ACMR) 
 
 ### Quantitative Data) 
 - **Universal Company Metrics**: Revenue, COGS, Inventory, Gross margin, CAPEX, PP&E, historical stock prices, P/E 
 - **End-market demand (Is end-market infrastructure accelerating or decelerating?)**: Total capex, CAPEX guidance, cloud revenue, revenue guidance
 - **Chip design (Can chip designers secure enough manufacturing capacity to meet increases in customer demand?)**: Data center revenue, AI accelerator revenue, product shipments, inventory, manufacturing purchase commitments, backlog/customer orders, revenue guidance
-- **Memory (Is memory demnad growing faster than production capacity?)**: DRAM revenue, NAND revenue, HBM revenue, DRAM/NAND shipments, DRAN/NAND Average Selling Price (ASP), bit production growth 
+- **Memory (Is memory demand growing faster than production capacity?)**: DRAM revenue, NAND revenue, HBM revenue, DRAM/NAND shipments, DRAM/NAND Average Selling Price (ASP), bit production growth 
 - **Foundries (Are foundries approaching capacity constraints, and how quickly are they investing to expand supply?**: Foundry revenue, wafer shipments, wafer production capacity, fab utilization rate
 - **Packaging & Testing (Is advanced packaging becoming a bottleneck as demand for increasingly complex AI chips grows?)**: Packaging and testing revenue, advanced packaging revenue, packaging capacity, capacity utilization, packaging CAPEX 
 - **Semiconductor manufacturing equipment (Are semiconductor manufacturers accelerating investment in new production capacity?)**: Equipment revenue, equipment orders, order backlog, equipment shipments
@@ -137,13 +137,13 @@ Notation:
 
 ## Section 4: Probabilistic Subsector Forecasting 
 - **Prediction targets**: Define future subsector revenue growth, margin changes, and equity returns 
-- **Probabalistic modelling**: Generate probability distributions of future outcomes using supply-demand signals and learned temporal relationships 
-- **Subsector ranking**: Estimate and compare each subsector's probability of outperfroming the broader semiconductor sector over different horizons 
+- **Probabilistic modelling**: Generate probability distributions of future outcomes using supply-demand signals and learned temporal relationships 
+- **Subsector ranking**: Estimate and compare each subsector's probability of outperforming the broader semiconductor sector over different horizons 
 
 ## Section 5: Historical Backtesting 
 - **Data split**: Use data from 2015 - 2021 for analysis, 2022 - 2026 for testing 
 - **Evaluation**: evaluate finalized signals, calculate IC and IR, assess forecast accuracy
 
 ## Future Plans 
-- Qualitative data component - include AI analysis of earnigns calls, etc. 
+- Qualitative data component - include AI analysis of earnings calls, etc. 
 - Split semiconductor manufacturing equipment into different sections (ex. deposition, lithography, etching & cleaning) 

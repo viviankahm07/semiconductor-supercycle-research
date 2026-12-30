@@ -76,14 +76,14 @@ def render(res: dict, diag: dict, gate: dict, figures: list[str], previous: str 
     w("Sources (read-only): `config/forecasting_features.json` (feature registry, authoritative), "
       "`config/forecasting_config.json` (stage parameters), the daily market panel "
       "(`data/processed/panels/daily_market_panel.csv`), company monthly signals, the equal-weighted monthly "
-      "research panel, and the upstream standardisation, aggregation and cross-subsector files used only to "
+      "research panel, and the upstream standardization, aggregation and cross-subsector files used only to "
       "trace availability.\n")
     w("Steps: (1) cut every input at the data end; (2) company holding-period returns; (3) equal-weighted "
       "subsector portfolios and the five-subsector benchmark; (4) forward 3-month relative returns and labels; "
       "(5) features from the registry with an observed / inapplicable / missing state per cell; (6) the master "
       "table, model eligibility flags and complete-case datasets; (7) coverage, statistics, redundancy, rank and "
       "point-in-time checks; (8) the coverage gate.\n")
-    w("Execution convention (per `probabalistic-forecasting.md`: the next eligible trading-session close):\n")
+    w("Execution convention (per `probabilistic-forecasting.md`: the next eligible trading-session close):\n")
     w("| Date | Definition |\n|---|---|")
     w("| Information cutoff | end of the calendar month-end day t |")
     w("| Formation date | month-end t; constituents and weights fixed from information at t |")

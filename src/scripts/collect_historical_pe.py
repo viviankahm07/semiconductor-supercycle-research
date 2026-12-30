@@ -1,9 +1,9 @@
 """Collect monthly TR.PE for the existing 23-company market-data universe.
 
-Place beside collect_market_data.py and run from the project root:
-    python3 collect_historical_pe.py --smoke-test
-    python3 collect_historical_pe.py
-    python3 collect_historical_pe.py --merge-only
+Imports collect_market_data.py from the same directory. Run from the project root:
+    python3 src/scripts/collect_historical_pe.py --smoke-test
+    python3 src/scripts/collect_historical_pe.py
+    python3 src/scripts/collect_historical_pe.py --merge-only
 
 The full collection saves separate CSVs; --merge-only updates the existing
 market master and its diagnostics after saving backups. No forward filling.

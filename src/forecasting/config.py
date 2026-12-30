@@ -92,7 +92,7 @@ PROTECTED_FILES = [ROOT / "config" / f for f in ("forecasting_features.json", "s
                                                  "temporal_relationship_selection.json",
                                                  "temporal_relationships.json", "aggregation_config.json",
                                                  "forecasting_config.json")] + \
-                  [ROOT / "project-notes" / f for f in ("probabalistic-forecasting.md", "forecasting-features.md")]
+                  [ROOT / "project-notes" / f for f in ("probabilistic-forecasting.md", "forecasting-features.md")]
 
 
 def period_of(dates) -> pd.Series:

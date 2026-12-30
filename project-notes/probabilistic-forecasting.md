@@ -1540,6 +1540,7 @@ Negative or inconclusive findings remain valid research results.
 
 - `config/forecasting_config.json`
 - `config/forecasting_features.json`
+- `config/forecasting_model_config.json`
 
 ### Source Code
 
@@ -1555,7 +1556,9 @@ Negative or inconclusive findings remain valid research results.
 - `src/forecasting/backtesting.py`
 - `src/forecasting/visualization.py`
 - `src/forecasting/reporting.py`
-- `src/forecasting/run_forecasting.py`
+- `src/forecasting/run_dataset_preparation.py`
+- `src/forecasting/run_model_estimation.py`
+- `src/forecasting/run_out_of_sample.py`
 
 ### Outputs
 
@@ -1568,9 +1571,11 @@ Negative or inconclusive findings remain valid research results.
 - `data/forecasting/backtests/`
 - `data/forecasting/diagnostics/`
 
-### Entry Point
+### Entry Points
 
-`python3 src/forecasting/run_forecasting.py`
+1. `python3 src/forecasting/run_dataset_preparation.py`
+2. `python3 src/forecasting/run_model_estimation.py`
+3. `python3 src/forecasting/run_out_of_sample.py --approve-testing`
 
 The implementation must be reproducible, tested and configuration-driven.
 
