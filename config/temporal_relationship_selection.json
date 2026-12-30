@@ -1,0 +1,1986 @@
+{
+  "_description": "Final temporal relationship selection: the persistent source of truth for decisions, research priorities and researcher interpretation. The temporal pipeline reads this file on every run and writes its decisions into the master results table and the category documents. Statistics are not stored here; they are recomputed from the registry and data. Research priorities are researcher judgements, not statistical scores. Public version: researcher interpretation text has been rewritten qualitatively; estimated statistics are not published and are reproducible by running the temporal pipeline with licensed data.",
+  "version": "1.0",
+  "status": "final",
+  "decided_on": "2026-12-28",
+  "registry_file": "config/temporal_relationships.json",
+  "registry_version": "1.0",
+  "results_reference": "data/temporal/master_relationship_results.csv (full run, analysis period only)",
+  "research_periods": {
+    "analysis": {
+      "start": "2015-01-01",
+      "end": "2021-12-31"
+    },
+    "testing": {
+      "start": "2022-01-01",
+      "end": "2026-12-31"
+    }
+  },
+  "selection_used_analysis_period_only": true,
+  "primary_aggregation_method": "equal_weighted",
+  "robustness_aggregation_method": "market_cap_weighted",
+  "evidence_thresholds_changed": false,
+  "lags_changed": false,
+  "counts": {
+    "relationships": 52,
+    "retained": 11,
+    "deprioritized": 41,
+    "retained_statistically_supported": 6,
+    "retained_exploratory": 5,
+    "by_category": {
+      "within_subsector": {
+        "retained": 8,
+        "deprioritized": 5
+      },
+      "demand_transmission": {
+        "retained": 0,
+        "deprioritized": 9
+      },
+      "supply_capacity_transmission": {
+        "retained": 3,
+        "deprioritized": 8
+      },
+      "cross_subsector_imbalance": {
+        "retained": 0,
+        "deprioritized": 19
+      }
+    }
+  },
+  "research_priorities": {
+    "high": [
+      "TR-W03",
+      "TR-W04",
+      "TR-W05",
+      "TR-W08",
+      "TR-W13",
+      "TR-S05"
+    ],
+    "secondary": [
+      "TR-W02",
+      "TR-S07",
+      "TR-S11"
+    ],
+    "tentative": [
+      "TR-W06",
+      "TR-W11"
+    ]
+  },
+  "priority_definitions": {
+    "high": "Strongest combination of economic rationale, stability and incremental information.",
+    "secondary": "Credible and consistent, with thinner evidence of incremental information.",
+    "tentative": "Statistically supported but with a material caveat (accounting dependence, minimum sample, weak walk-forward)."
+  },
+  "classification_caveats": [
+    "TR-W06 and TR-W11 are classified supported although too few rolling windows exist to judge stability (the rule only excludes unstable or stable-opposite results).",
+    "TR-W02 and TR-W04 are classified supported although dropping one year (2018 and 2019 respectively) moves the correlation by more than the sensitivity threshold.",
+    "TR-W06 has partial accounting dependence: CAPEX is capitalized into PP&E.",
+    "TR-W11 has weak walk-forward evidence (very few forecasts, worse than baseline) and incomplete robustness evidence.",
+    "TR-W05 has a very strong contemporaneous correlation and an effective sample far smaller than its number of pairs.",
+    "Evidence classes are preserved exactly as computed; no threshold was changed."
+  ],
+  "future_research": [
+    {
+      "id": "TR-X09",
+      "note": "Most promising imbalance: it passes the false-discovery-rate threshold and agrees under market-cap weighting, but the bootstrap interval includes zero, walk-forward is worse than baseline and it weakens under alternate specifications. Revisit after foundries.inventory_growth_yoy is reviewed and more data are available."
+    }
+  ],
+  "conclusions": {
+    "main_economic_findings": [
+      "Within-subsector evidence is stronger than cross-subsector evidence: all 6 supported relationships and 8 of the 11 retained are within a subsector.",
+      "Analyst revisions are promising leading indicators: FQ1 revenue revisions lead realized revenue in equipment (TR-W13) and chip design (TR-W04), and CAPEX revisions lead hyperscaler CAPEX (TR-W02).",
+      "Inventory absorption and inventory efficiency are informative in memory: absorption leads gross margin (TR-W05) and inventory days lead revenue with a negative sign (TR-W08); chip-design absorption also leads margins (TR-W03).",
+      "Memory investment to equipment demand is the most promising cross-subsector channel: memory CAPEX revisions lead equipment revenue revisions (TR-S05), memory CAPEX acceleration leads equipment revisions (TR-S11), and equipment revenue leads memory PP&E (TR-S07).",
+      "Demand transmission is often contemporaneous rather than leading: hyperscaler CAPEX, chip-design, memory, foundry and OSAT revenue move together in the same quarter, with little gain at a one-quarter lead.",
+      "Imbalance signals add little beyond their components in this sample: most fit no better than a single component or look mechanical; TR-X09 is the exception worth further study.",
+      "Equal weighting remains the primary method because market-cap weighting concentrates on single companies (Samsung, TSMC, NVIDIA, ASML); many target sides are dominated by one company's weight."
+    ],
+    "research_limitations": [
+      "Small quarterly samples: relatively few distinct quarter-end pairs per quarterly relationship, close to the pre-specified minimum.",
+      "Overlapping YoY windows make consecutive observations partly share the same information.",
+      "Serial dependence reduces the effective sample size well below the number of pairs (most strongly for TR-W05).",
+      "Limited walk-forward observations: most quarterly relationships have only a handful of out-of-sample forecasts inside 2015–2021.",
+      "Company concentration: several targets are dominated by one company under market-cap weighting.",
+      "Accounting and mechanical dependencies: CAPEX is capitalized into PP&E; many imbalances contain the target's own series.",
+      "Consolidated company data rather than segment data (e.g. hyperscaler CAPEX includes non-semiconductor assets; Samsung includes non-memory businesses).",
+      "No physical supply or capacity measures (wafer starts, utilization rates, bit shipments, tool orders).",
+      "Data availability and reporting-date limitations: fiscal calendars differ, some estimates are sparse, and end-market CAPEX is missing at 2018-03 and 2019-03 after stale exclusions.",
+      "Weak or inconclusive statistical evidence does not imply that the economic relationship does not exist; it means this sample cannot confirm it."
+    ],
+    "forecasting_implications": {
+      "status": "proposal, not a final specification",
+      "models": [
+        {
+          "name": "Model 1",
+          "description": "Standalone retained within-subsector signals."
+        },
+        {
+          "name": "Model 2",
+          "description": "Model 1 plus retained cross-subsector imbalance signals."
+        },
+        {
+          "name": "Model 3",
+          "description": "Model 2 plus retained temporal relationship features (the 11 retained relationships at their predetermined lags)."
+        }
+      ],
+      "notes": [
+        "Deprioritizing a temporal relationship does not deprioritize its underlying standalone signals; a signal may still predict returns.",
+        "Temporal features use the predetermined lags and equal-weighted aggregation fixed here.",
+        "Any evaluation on 2022–2026 belongs to the next stage; it was not used for this selection."
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "id": "TR-W01",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "end_market_demand",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Hyperscalers may expand infrastructure budgets in response to realized business growth.",
+      "statistical_rationale": [
+        "Revenue growth and CAPEX growth two quarters later move together in the expected direction, and the sign is consistent across rolling windows, which fits the hypothesis.",
+        "The bootstrap interval includes zero and the result misses the false-discovery-rate threshold. The own-lag model gains some fit, but the walk-forward check has very few forecasts and is worse than the baseline."
+      ],
+      "limitations": [
+        "small number of quarterly pairs",
+        "contemporaneous correlation about as large as the lead",
+        "very few walk-forward forecasts",
+        "overlaps with TR-W02 on the same CAPEX target"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. TR-W02 covers the same CAPEX target with a stronger expectations signal."
+    },
+    {
+      "id": "TR-W02",
+      "category": "within_subsector",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "end_market_demand",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "secondary",
+      "economic_rationale": "FQ1 CAPEX consensus revisions incorporate guidance on near-term spending before it is reported.",
+      "statistical_rationale": [
+        "FQ1 CAPEX revisions lead reported CAPEX growth by one quarter with a strong positive correlation, an interval that excludes zero and a result that passes the false-discovery-rate threshold. The sign is positive in every rolling window, so the hypothesis is supported.",
+        "Incremental information is modest: the gain in adjusted R² is small and the HAC interval on the source coefficient includes zero. Walk-forward forecasts are roughly flat against the baseline."
+      ],
+      "limitations": [
+        "dropping 2018 (the hyperscaler CAPEX surge) moves the correlation by more than the threshold",
+        "the quarter-end-month source and fiscal-period alignment are much weaker",
+        "few walk-forward forecasts",
+        "classified supported despite the leave-one-year-out sensitivity"
+      ],
+      "decision_rationale": "Retained as a secondary candidate: a consistent expectations signal for hyperscaler investment, but its forecasting value beyond CAPEX's own history is not yet shown."
+    },
+    {
+      "id": "TR-W03",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": "exploratory",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "Sales outpacing inventory build-up reduces the need for discounting and write-downs; inventory corrections pressure margins.",
+      "statistical_rationale": [
+        "Chip-design inventory absorption leads gross margin change by one quarter with a moderate-to-strong positive correlation and an interval that excludes zero, but the result misses the false-discovery-rate threshold, so the class is inconclusive.",
+        "The sign is positive in every rolling window, the lead is larger than the contemporaneous link, and the source adds fit beyond margin history under both equal and market-cap weighting."
+      ],
+      "limitations": [
+        "walk-forward forecasts are flat against the baseline",
+        "the Section 2 raw aggregate is weaker",
+        "misses the false-discovery-rate threshold"
+      ],
+      "decision_rationale": "Retained (high priority, exploratory): meaningful, stable, robust across aggregation methods, and it adds information beyond margin persistence."
+    },
+    {
+      "id": "TR-W04",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "Analysts revise next-quarter revenue estimates as guidance and channel information arrive.",
+      "statistical_rationale": [
+        "FQ1 revenue revisions lead chip-design revenue growth by one quarter with a strong positive correlation, an interval that excludes zero and a result that passes the false-discovery-rate threshold; positive in every rolling window. The hypothesis is supported.",
+        "It adds information beyond revenue's own history and improves the walk-forward forecasts against the baseline. Market-cap weighting agrees."
+      ],
+      "limitations": [
+        "dropping 2019 moves the correlation by more than the threshold",
+        "the quarter-end-month source is weaker",
+        "a large share of the link is contemporaneous",
+        "revisions partly restate company guidance for the same quarter",
+        "classified supported despite the leave-one-year-out sensitivity"
+      ],
+      "decision_rationale": "Retained (high priority): strong, stable, and one of the few relationships with improved walk-forward forecasts."
+    },
+    {
+      "id": "TR-W05",
+      "category": "within_subsector",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "memory",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "Memory is close to a commodity: inventory accumulation signals oversupply and precedes price and margin pressure.",
+      "statistical_rationale": [
+        "Memory inventory absorption leads gross margin change by one quarter with a very strong positive correlation, a narrow interval that excludes zero and a result that passes both the false-discovery-rate and Holm thresholds; positive in every rolling window. The inventory and pricing cycle hypothesis is strongly supported.",
+        "It adds information beyond margin history and improves walk-forward forecasts. Fiscal alignment gives the same result, and the Section 2 raw aggregate is somewhat weaker but still strong."
+      ],
+      "limitations": [
+        "very strong contemporaneous correlation: both series are persistent and trace one long 2017–2019 cycle",
+        "the effective sample size is far smaller than the number of pairs",
+        "market-cap weighting is weaker and is dominated by Samsung",
+        "removing Micron moves the correlation materially"
+      ],
+      "decision_rationale": "Retained (high priority): the clearest within-subsector cycle signal, read with the persistence caveat."
+    },
+    {
+      "id": "TR-W06",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "tentative",
+      "economic_rationale": "CAPEX accumulates into the installed asset base with a delay (construction, tool installation).",
+      "statistical_rationale": [
+        "Memory CAPEX growth and PP&E growth two quarters later are strongly linked, with an interval that excludes zero and a result that passes the false-discovery-rate threshold. This fits investment accumulating into assets.",
+        "Little incremental information: the gain in adjusted R² is negligible, and the contemporaneous link and lag 1 are as strong as the predetermined lag. Walk-forward has very few forecasts."
+      ],
+      "limitations": [
+        "partial accounting dependence: CAPEX is capitalized into PP&E by construction",
+        "too few rolling windows to judge stability (classified supported despite insufficient windows)",
+        "small number of quarterly pairs; the market-cap-weighted side is Samsung-dominated"
+      ],
+      "decision_rationale": "Retained (tentative): a useful check on capacity timing, not yet an independent leading signal."
+    },
+    {
+      "id": "TR-W07",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 4,
+      "lag_units": "quarters",
+      "expected_direction": "negative",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Asset expansion adds supply; if demand does not keep pace, inventory accumulates later in the cycle.",
+      "statistical_rationale": [
+        "Memory PP&E growth and the inventory absorption gap four quarters later have the expected negative sign, but the interval includes zero and the result is far from the false-discovery-rate threshold.",
+        "The contemporaneous correlation is positive and there are no walk-forward forecasts at this lag."
+      ],
+      "limitations": [
+        "small number of pairs at a four-quarter lag",
+        "few rolling windows",
+        "a single cycle in the sample"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. Testing an overbuild-then-glut story needs a sample with several cycles."
+    },
+    {
+      "id": "TR-W08",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "dio_days",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "negative",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": "exploratory",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "High inventory days indicate excess supply in the channel that must be worked down before revenue recovers.",
+      "statistical_rationale": [
+        "Memory inventory days lead revenue growth by two quarters with the expected negative sign: a strong correlation with an interval that excludes zero, negative in every rolling window. The result misses the false-discovery-rate threshold, so the class is inconclusive.",
+        "It adds information beyond revenue history and improves walk-forward forecasts. Fiscal alignment agrees."
+      ],
+      "limitations": [
+        "few walk-forward forecasts",
+        "the Section 2 raw aggregate is near zero",
+        "market-cap weighting is weaker",
+        "misses the false-discovery-rate threshold"
+      ],
+      "decision_rationale": "Retained (high priority, exploratory): strong, stable and with positive walk-forward evidence."
+    },
+    {
+      "id": "TR-W09",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "foundries",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Foundry capacity is built through multi-year investments; spending accumulates into PP&E as fabs and tools are installed.",
+      "statistical_rationale": [
+        "Foundry CAPEX growth and PP&E growth two quarters later are positively related, but the interval includes zero, the result misses the false-discovery-rate threshold and the source adds no fit.",
+        "The largest correlation is at lag 1, which hints at faster capitalization; this is exploratory and does not change the predetermined lag."
+      ],
+      "limitations": [
+        "small number of quarterly pairs",
+        "too few rolling windows",
+        "partial accounting dependence",
+        "TSMC-dominated market-cap-weighted side"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-W10",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "foundries",
+        "signal": "revenue_ppe_growth_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "High fixed costs make foundry margins sensitive to utilization (operating leverage); revenue outgrowing the asset base suggests rising utilization.",
+      "statistical_rationale": [
+        "The foundry revenue–PP&E gap does not lead gross margin change: the correlation is near zero, the interval includes zero, the source adds no fit and walk-forward forecasts are worse than the baseline.",
+        "The contemporaneous correlation is larger, so the utilization effect appears in the same quarter."
+      ],
+      "limitations": [
+        "sensitive to 2019",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. The same-quarter link may still help interpret foundry margins."
+    },
+    {
+      "id": "TR-W11",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "packaging_testing",
+        "signal": "revenue_ppe_growth_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "packaging_testing",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "tentative",
+      "economic_rationale": "OSAT margins are low and utilization-sensitive; revenue outgrowing assets suggests rising utilization.",
+      "statistical_rationale": [
+        "The OSAT revenue–PP&E gap and gross margin change one quarter later are strongly linked, with an interval that excludes zero and a result that passes the false-discovery-rate threshold. This fits the utilization and profitability hypothesis.",
+        "Most of the link is in the same quarter. Walk-forward over very few forecasts is worse than the baseline, and the gain in adjusted R² is small."
+      ],
+      "limitations": [
+        "exactly the minimum number of quarterly pairs",
+        "no rolling window reaches the minimum (classified supported despite insufficient windows)",
+        "market-cap weighting not estimable (below the minimum pairs)",
+        "fiscal alignment and the Section 2 raw aggregate are weaker"
+      ],
+      "decision_rationale": "Retained (tentative): an economically sensible operating-leverage channel, but its leading content is unproven."
+    },
+    {
+      "id": "TR-W12",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "equipment",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "ambiguous",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Equipment inventory includes tools in production and systems shipped but not yet accepted; building ahead of deliveries can precede revenue recognition, while unplanned accumulation signals a slowdown.",
+      "statistical_rationale": [
+        "The equipment inventory absorption gap and revenue growth one quarter later are positively related, with an interval whose lower bound is at zero, but the direction was ambiguous ex ante and the contemporaneous link is stronger.",
+        "No incremental information: the source adds no fit and walk-forward forecasts are slightly worse than the baseline."
+      ],
+      "limitations": [
+        "high mechanical dependence (inventory includes shipped but unaccepted tools)",
+        "sensitive to 2019",
+        "ambiguous expected direction"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. The pattern looks like co-movement rather than a lead."
+    },
+    {
+      "id": "TR-W13",
+      "category": "within_subsector",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "equipment",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "supported",
+      "retained_basis": "statistically_supported",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "Equipment makers guide on near-term shipments; revisions incorporate customer CAPEX plans before revenue is recognized.",
+      "statistical_rationale": [
+        "FQ1 revenue revisions lead equipment revenue growth by one quarter with a strong positive correlation, an interval that excludes zero and a result that passes the false-discovery-rate threshold; positive in every rolling window. The hypothesis is supported.",
+        "The largest incremental information of all 52 relationships, under both equal and market-cap weighting, and better walk-forward forecasts than the baseline. The lead is far larger than the contemporaneous link."
+      ],
+      "limitations": [
+        "the quarter-end-month source is much weaker (the quarter average matters)",
+        "the Section 2 raw aggregate is weaker",
+        "sample limited to 2017–2021"
+      ],
+      "decision_rationale": "Retained (high priority): the strongest leading indicator in the within-subsector set."
+    },
+    {
+      "id": "TR-D01",
+      "category": "demand_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Hyperscaler infrastructure investment buys accelerators, CPUs and networking silicon.",
+      "statistical_rationale": [
+        "Hyperscaler CAPEX growth and chip-design revenue growth one quarter later are weakly positive, with an interval that includes zero. After controlling for revenue's own lag the coefficient turns negative and the source adds no fit.",
+        "The contemporaneous correlation is larger, so the two series move together rather than one leading."
+      ],
+      "limitations": [
+        "sensitive to 2019",
+        "market-cap weighting is weak",
+        "consolidated CAPEX includes non-semiconductor spending"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. Transmission here looks contemporaneous rather than leading."
+    },
+    {
+      "id": "TR-D02",
+      "category": "demand_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Turning points in infrastructure investment should transmit to turning points in chip demand.",
+      "statistical_rationale": [
+        "CAPEX acceleration does not lead chip-design revenue acceleration: the correlation is near zero, the interval includes zero and the source adds no fit.",
+        "Turning points coincide instead: the contemporaneous link is moderately positive."
+      ],
+      "limitations": [
+        "acceleration series are noisy",
+        "sensitive to 2018",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D03",
+      "category": "demand_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Analysts covering chip designers may update revenue estimates after hyperscalers update CAPEX guidance.",
+      "statistical_rationale": [
+        "Hyperscaler FQ1 CAPEX revisions do not lead chip-design revenue revisions by one month: the correlation is slightly negative with an interval that includes zero, and the sign is opposite to expectation in every rolling window.",
+        "The revisions move together in the same month."
+      ],
+      "limitations": [
+        "overlapping monthly revisions",
+        "sensitive to 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. Analyst updates appear to be simultaneous rather than sequential."
+    },
+    {
+      "id": "TR-D04",
+      "category": "demand_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Data-centre build-outs require DRAM and NAND (servers, storage).",
+      "statistical_rationale": [
+        "Hyperscaler CAPEX growth and memory revenue growth one quarter later are weakly positive, with an interval that includes zero; the source adds almost no fit.",
+        "The contemporaneous link is larger; the strongest grid value is negative at lag 4, exploratory only."
+      ],
+      "limitations": [
+        "Samsung-dominated market-cap-weighted target",
+        "sensitive to 2018",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D05",
+      "category": "demand_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "capex_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Hyperscaler CAPEX guidance informs expected server memory demand.",
+      "statistical_rationale": [
+        "Hyperscaler CAPEX revisions do not lead memory revenue revisions: the correlation is near zero and rolling windows are unstable.",
+        "Equal and market-cap weighting disagree in sign, and the Granger tests are not significant."
+      ],
+      "limitations": [
+        "sensitive to 2017 and 2019",
+        "market-cap-weighted target Samsung-dominated"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D06",
+      "category": "demand_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 0,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Fabless designers buy wafers from foundries; chip demand creates wafer demand.",
+      "statistical_rationale": [
+        "Chip-design and foundry revenue growth in the same quarter (predetermined lag 0) are weakly positive, with an interval that includes zero.",
+        "Being contemporaneous by design, it carries no leading information; the strongest grid value is negative at lag 4, exploratory only."
+      ],
+      "limitations": [
+        "sensitive to 2019",
+        "foundry revenue includes non-fabless customers"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D07",
+      "category": "demand_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Expected chip demand should translate into expected wafer demand.",
+      "statistical_rationale": [
+        "Chip-design revenue revisions do not lead foundry revenue revisions by one month: the correlation is near zero and the sign is rarely as expected across rolling windows.",
+        "The same-month link is weak."
+      ],
+      "limitations": [
+        "overlapping monthly revisions",
+        "market-cap-weighted side TSMC-dominated"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D08",
+      "category": "demand_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "packaging_testing",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Finished chips must be assembled and tested; OSAT revenue follows chip unit volumes.",
+      "statistical_rationale": [
+        "Chip-design revenue growth and OSAT revenue growth one quarter later are positively related, with an interval that includes zero, but the contemporaneous link is larger.",
+        "No incremental information: the source adds no fit and walk-forward forecasts are worse than the baseline."
+      ],
+      "limitations": [
+        "fiscal alignment is close to zero",
+        "sensitive to 2019",
+        "strongest grid value negative at lag 4"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-D09",
+      "category": "demand_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Accelerators and CPUs are paired with DRAM/HBM; chip demand implies memory demand.",
+      "statistical_rationale": [
+        "Chip-design revenue growth and memory revenue growth one quarter later are strongly positive, with an interval that excludes zero, but the result misses the false-discovery-rate threshold.",
+        "The contemporaneous link is just as strong and the source adds nothing beyond memory revenue's own history; walk-forward forecasts are slightly worse than the baseline."
+      ],
+      "limitations": [
+        "the Section 2 raw aggregate is weaker",
+        "market-cap-weighted target Samsung-dominated",
+        "a common demand driver could explain both"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. The link is co-movement rather than a lead."
+    },
+    {
+      "id": "TR-S01",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "foundries",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Foundry CAPEX is largely tool purchases; equipment revenue is recognized when tools ship or are accepted.",
+      "statistical_rationale": [
+        "Foundry CAPEX growth does not lead equipment revenue growth by one quarter: the correlation is weak, the interval includes zero and the sign is unstable across rolling windows.",
+        "The contemporaneous link is larger, and equal and market-cap weighting disagree in sign."
+      ],
+      "limitations": [
+        "sensitive to 2017 and 2019",
+        "TSMC-dominated foundry side"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-S02",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "foundries",
+        "signal": "capex_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Turning points in foundry spending should appear as turning points in tool sales.",
+      "statistical_rationale": [
+        "Foundry CAPEX acceleration does not lead equipment revenue acceleration: the correlation is near zero and the sign is unstable across rolling windows.",
+        "Turning points coincide: the contemporaneous link is moderately positive."
+      ],
+      "limitations": [
+        "acceleration series are noisy",
+        "sensitive to 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-S03",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "foundries",
+        "signal": "capex_revision_fy1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_revision_fy1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Annual foundry CAPEX budgets set expected tool demand for the year; equipment FY1 estimates should follow.",
+      "statistical_rationale": [
+        "Foundry FY1 CAPEX revisions and equipment FY1 revenue revisions one month later are only weakly related, with an interval that includes zero, and the sign is unstable across rolling windows.",
+        "Walk-forward forecasts are worse than the baseline."
+      ],
+      "limitations": [
+        "sensitive to 2021",
+        "overlapping monthly revisions"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. Unlike TR-S05, the memory equivalent, it is not consistent across windows."
+    },
+    {
+      "id": "TR-S04",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "memory",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Memory makers are major buyers of deposition and etch tools; memory CAPEX is highly cyclical.",
+      "statistical_rationale": [
+        "Memory CAPEX growth and equipment revenue growth one quarter later are positively related, with an interval that excludes zero, but the result misses the false-discovery-rate threshold and the contemporaneous link is stronger.",
+        "No incremental information: the source adds no fit and walk-forward forecasts match the baseline."
+      ],
+      "limitations": [
+        "removing Samsung moves the correlation materially",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. The channel shows up as same-quarter co-movement; the revisions version (TR-S05) is retained."
+    },
+    {
+      "id": "TR-S05",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "capex_revision_fy1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_revision_fy1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "MM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": "exploratory",
+      "final_decision": "Retain",
+      "research_priority": "high",
+      "economic_rationale": "Memory CAPEX guidance changes expected tool demand.",
+      "statistical_rationale": [
+        "Memory FY1 CAPEX revisions lead equipment FY1 revenue revisions by one month with a moderate positive correlation and an interval that excludes zero, but the result misses the false-discovery-rate threshold, so the class is inconclusive.",
+        "The sign is positive in every rolling window and under market-cap weighting. The source adds information and improves walk-forward forecasts, with the largest forecast sample among the retained relationships.",
+        "The large sample and consistency matter: the effect is moderate, but it is estimated on several times more observations than the quarterly relationships and never changes sign. Missing the false-discovery-rate threshold reflects a moderate effect among 52 tests, not inconsistency."
+      ],
+      "limitations": [
+        "monthly revisions overlap and are autocorrelated, so the effective sample is roughly half the number of pairs",
+        "the Section 2 raw aggregate is weaker",
+        "memory CAPEX is concentrated in a few companies (Samsung, SK hynix, Micron)"
+      ],
+      "decision_rationale": "Retained (high priority, exploratory): the most promising cross-subsector relationship."
+    },
+    {
+      "id": "TR-S06",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Tools sold by equipment makers are installed in fabs and enter the foundry asset base after delivery and qualification.",
+      "statistical_rationale": [
+        "Equipment revenue growth does not lead foundry PP&E growth two quarters later: the correlation is near zero, the interval is wide and includes zero, and the sign is unstable across rolling windows.",
+        "Walk-forward over very few forecasts is much worse than the baseline."
+      ],
+      "limitations": [
+        "equipment revenue includes sales to memory and logic",
+        "sensitive to 2017 and 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-S07",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": "exploratory",
+      "final_decision": "Retain",
+      "research_priority": "secondary",
+      "economic_rationale": "Tool deliveries to memory makers expand the memory asset base after installation.",
+      "statistical_rationale": [
+        "Equipment revenue growth and memory PP&E growth two quarters later are strongly positive and positive in every rolling window, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "It is consistent across methods (market-cap weighting, the Section 2 raw aggregate and fiscal alignment), but the incremental information is small and the walk-forward check has very few forecasts."
+      ],
+      "limitations": [
+        "small number of quarterly pairs",
+        "very few walk-forward forecasts",
+        "the strongest observed lag is 4 quarters, exploratory; the predetermined lag is unchanged",
+        "equipment revenue includes sales to foundries and logic"
+      ],
+      "decision_rationale": "Retained (secondary, exploratory): strong economic rationale and consistent across methods."
+    },
+    {
+      "id": "TR-S08",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Designers carrying excess inventory cut wafer orders; improving absorption precedes reorders.",
+      "statistical_rationale": [
+        "Chip-design inventory absorption and foundry revenue growth one quarter later are weakly positive at the primary specification, with an interval that includes zero.",
+        "The Section 2 raw aggregate and fiscal alignment are stronger, so the result depends on the specification."
+      ],
+      "limitations": [
+        "sensitive to 2018",
+        "no gain in adjusted R²"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. The specification dependence is worth revisiting with more data."
+    },
+    {
+      "id": "TR-S09",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "packaging_testing",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Inventory corrections at designers reduce assembly and test volumes; recovery precedes OSAT demand recovery.",
+      "statistical_rationale": [
+        "Chip-design inventory absorption and OSAT revenue growth one quarter later are positively related, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "No incremental information: the source adds no fit."
+      ],
+      "limitations": [
+        "few rolling windows",
+        "sensitive to 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-S10",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Memory gluts lead to CAPEX cuts, which reduce tool orders and later equipment revenue.",
+      "statistical_rationale": [
+        "Memory inventory absorption and equipment revenue growth two quarters later are positively related, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "The link is almost entirely contemporaneous and adds nothing at the lead."
+      ],
+      "limitations": [
+        "small number of quarterly pairs",
+        "the CAPEX-cut step between the two series is not observed"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-S11",
+      "category": "supply_capacity_transmission",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "capex_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_revision_fq1",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QM",
+      "primary_variant": "standardized_subsector_aggregate",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "months",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": "exploratory",
+      "final_decision": "Retain",
+      "research_priority": "secondary",
+      "economic_rationale": "A change in the pace of memory spending is reported with memory results and should lead analysts to revise near-term equipment revenue.",
+      "statistical_rationale": [
+        "Memory CAPEX acceleration leads equipment FQ1 revenue revisions by one month with a positive correlation and an interval that excludes zero; positive in every rolling window, but the result misses the false-discovery-rate threshold.",
+        "The lead exceeds the contemporaneous link, which is close to zero, consistent with analysts reacting to memory results. Walk-forward forecasts improve on the baseline, and the source adds a little fit."
+      ],
+      "limitations": [
+        "market-cap weighting is weaker",
+        "robustness incomplete (no fiscal-alignment result; the Section 2 raw aggregate is weaker)",
+        "a large Pearson–Spearman gap suggests influential points",
+        "small number of source releases"
+      ],
+      "decision_rationale": "Retained (secondary, exploratory): plausible, with positive walk-forward evidence."
+    },
+    {
+      "id": "TR-X01",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "dt_end_market_to_chip_design__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "When hyperscaler CAPEX growth runs ahead of chip-design revenue growth, investment has not yet been converted into realized chip sales.",
+      "statistical_rationale": [
+        "The end-market to chip-design demand gap does not lead chip-design revenue acceleration: the correlation is slightly negative, the sign is opposite to expectation in every rolling window, and alternate variants are more negative.",
+        "The component check finds that a single component fits as well as the imbalance."
+      ],
+      "limitations": [
+        "high mechanical dependence",
+        "sensitive to 2017, 2018 and 2019"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X02",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "dt_end_market_to_memory__standardized",
+        "variant": "standardized"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Infrastructure investment outpacing memory revenue implies memory demand not yet realized in sales.",
+      "statistical_rationale": [
+        "The end-market to memory demand gap has the opposite sign to expectation and is stable-opposite across windows; the contemporaneous link is strongly negative.",
+        "A single component fits as well as the imbalance."
+      ],
+      "limitations": [
+        "high mechanical dependence (target contains the memory leg)",
+        "sensitive to 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X03",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "dt_chip_design_to_foundries__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Chip-design revenue growing faster than foundry revenue implies wafer demand that foundries have not yet realized.",
+      "statistical_rationale": [
+        "The chip-design to foundry demand gap does not lead foundry revenue growth: the correlation is weak, the interval includes zero, and the standardized variant has the opposite sign.",
+        "No gain over foundry revenue's own lag; walk-forward forecasts are worse than the baseline."
+      ],
+      "limitations": [
+        "high mechanical dependence",
+        "sensitive to 2019 and 2020"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X04",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "dt_chip_design_to_packaging__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "packaging_testing",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Chip demand growing faster than OSAT revenue implies assembly and test volumes still to come.",
+      "statistical_rationale": [
+        "The chip-design to packaging demand gap shows no meaningful association with OSAT revenue acceleration.",
+        "Robustness checks conflict in sign, and the regression and component check have too few observations."
+      ],
+      "limitations": [
+        "small number of quarterly pairs and few rolling windows",
+        "equal and market-cap weighting disagree in sign"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X05",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "inv_gap_end_market_chip_design__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Infrastructure demand growing faster than chip inventory suggests healthy absorption and future chip sales.",
+      "statistical_rationale": [
+        "The end-market to chip-design inventory gap has the opposite sign to expectation, with a correlation near zero.",
+        "The component check flags it as likely mechanical: the target's own leg matches the imbalance."
+      ],
+      "limitations": [
+        "sensitive to 2017, 2019 and 2021"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X06",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "inv_eff_gap_end_market_chip_design__standardized",
+        "variant": "standardized"
+      },
+      "target": {
+        "subsector": "chip_design",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Strong downstream demand relative to changes in designer inventory days should reduce inventory risk and support margins.",
+      "statistical_rationale": [
+        "The end-market to chip-design inventory-efficiency gap does not lead chip-design margins: the correlation is weak and unstable across windows.",
+        "A single component fits as well as the imbalance."
+      ],
+      "limitations": [
+        "depends on chip_design.dio_change_yoy (flagged input)",
+        "fiscal alignment is close to zero"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X07",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "inv_gap_end_market_memory__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "revenue_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Memory inventory accumulating faster than infrastructure demand signals oversupply; drawdowns signal recovery.",
+      "statistical_rationale": [
+        "The end-market to memory inventory gap does not lead memory revenue growth: the correlation is near zero, the standardized variant is negative, and equal and market-cap weighting disagree in sign.",
+        "The component check flags it as likely mechanical."
+      ],
+      "limitations": [
+        "sensitive to 2019, 2020 and 2021",
+        "market-cap-weighted target Samsung-dominated"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X08",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "inv_eff_gap_end_market_memory__standardized",
+        "variant": "standardized"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Rising memory inventory days relative to demand indicate pricing pressure.",
+      "statistical_rationale": [
+        "The end-market to memory inventory-efficiency gap and memory margins one quarter later are positively related, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "A single component fits as well as the imbalance, with no gain in adjusted R²."
+      ],
+      "limitations": [
+        "depends on memory.dio_change_yoy (flagged input)",
+        "sensitive to 2019"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. TR-W05 captures the memory inventory–margin channel more directly."
+    },
+    {
+      "id": "TR-X09",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "inv_gap_chip_design_foundries__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Designer demand outpacing foundry inventory build implies tight wafer supply and higher utilization.",
+      "statistical_rationale": [
+        "The chip-design to foundry inventory gap and foundry gross margin change one quarter later are positively related, pass the false-discovery-rate threshold, are positive in every rolling window and agree under market-cap weighting. It is the only imbalance where the descriptive component check finds information beyond the components.",
+        "It is not supported because the bootstrap interval includes zero, the gain in adjusted R² is negligible and walk-forward forecasts are worse than the baseline.",
+        "It weakens under alternate specifications (standardized, series z, fiscal alignment and the Section 2 raw aggregate)."
+      ],
+      "limitations": [
+        "depends on foundries.inventory_growth_yoy, which was not reviewed in standalone signal selection",
+        "component check is descriptive (small sample)",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized, but the most promising imbalance for future research once its input is reviewed and more data are available. It is not retained merely to give the imbalance category a retained relationship."
+    },
+    {
+      "id": "TR-X10",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "inv_eff_gap_chip_design_foundries__standardized",
+        "variant": "standardized"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Strong designer demand relative to foundry DIO changes indicates efficient inventory absorption and utilization.",
+      "statistical_rationale": [
+        "The chip-design to foundry inventory-efficiency gap and foundry margins are positively related, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "No gain over the own-lag baseline, and walk-forward forecasts are much worse than the baseline."
+      ],
+      "limitations": [
+        "depends on foundries.dio_change_yoy (flagged input)",
+        "sensitive to 2019"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X11",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "cap_gap_end_market_memory__standardized",
+        "variant": "standardized"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "standardized",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Infrastructure demand growing faster than the memory asset base implies tightening supply and pricing power; the reverse implies oversupply.",
+      "statistical_rationale": [
+        "The end-market to memory capacity gap has the opposite sign to expectation and is unstable across windows.",
+        "A single component fits as well as the imbalance."
+      ],
+      "limitations": [
+        "market-cap-weighted target Samsung-dominated",
+        "small number of quarterly pairs"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X12",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "cap_gap_chip_design_foundries__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "capex_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Chip demand outgrowing the foundry asset base suggests capacity pressure, to which foundries respond with investment.",
+      "statistical_rationale": [
+        "The chip-design to foundry capacity gap and foundry CAPEX growth two quarters later are positively related, but the interval includes zero and the result misses the false-discovery-rate threshold.",
+        "The component check flags it as likely mechanical: the target's own leg alone matches the imbalance."
+      ],
+      "limitations": [
+        "too few rolling windows",
+        "fiscal alignment is much weaker",
+        "medium mechanical dependence"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X13",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "end_market_demand",
+        "signal": "invest_gap_end_market_memory__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "inventory_absorption_gap",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 4,
+      "lag_units": "quarters",
+      "expected_direction": "negative",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Memory investment running ahead of downstream demand creates future oversupply and inventory accumulation.",
+      "statistical_rationale": [
+        "The end-market to memory investment gap has the opposite sign to expectation four quarters later (positive where negative was expected) and is stable-opposite across windows.",
+        "No walk-forward forecasts at this lag; a single component fits as well."
+      ],
+      "limitations": [
+        "four-quarter lag with a small number of pairs",
+        "sensitive to 2018 and 2019"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X14",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "chip_design",
+        "signal": "invest_gap_chip_design_foundries__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "gross_margin_change_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 4,
+      "lag_units": "quarters",
+      "expected_direction": "negative",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Foundry investment growing faster than chip demand adds capacity ahead of demand, lowering future utilization and margins.",
+      "statistical_rationale": [
+        "The chip-design to foundry investment gap has the expected negative sign, but the interval includes zero and the sign is unstable across rolling windows.",
+        "The source adds some fit, but a single component fits as well as the imbalance; no walk-forward forecasts."
+      ],
+      "limitations": [
+        "four-quarter lag",
+        "sensitive to 2017"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X15",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "foundries",
+        "signal": "equip_dt_foundries_to_equipment__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Foundry CAPEX growth not yet matched by equipment revenue implies tool deliveries still to be recognized.",
+      "statistical_rationale": [
+        "The foundry to equipment capacity-demand gap does not lead equipment revenue acceleration: the correlation is near zero.",
+        "Likely mechanical (the target's own leg matches the imbalance); walk-forward forecast errors are worse than the baseline."
+      ],
+      "limitations": [
+        "high mechanical dependence",
+        "sensitive to 2017 and 2021"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X16",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "core",
+      "source": {
+        "subsector": "manufacturing_combined",
+        "signal": "equip_dt_manufacturing_to_equipment__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Combined foundry, memory and packaging CAPEX is the broadest available measure of tool demand; growth not yet in equipment revenue implies deliveries to come.",
+      "statistical_rationale": [
+        "The combined manufacturing to equipment gap is weakly positive, with an interval that includes zero; alternate variants are stronger.",
+        "Likely mechanical; the source adds some fit but walk-forward forecast errors are worse than the baseline."
+      ],
+      "limitations": [
+        "depends on a combined CAPEX aggregate",
+        "sensitive to 2017 and 2018"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X17",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "memory",
+        "signal": "equip_dt_memory_to_equipment__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "equipment",
+        "signal": "revenue_accel_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 1,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Memory CAPEX surges ahead of equipment revenue imply tool deliveries to come (2017 surge, 2018 reversal).",
+      "statistical_rationale": [
+        "The memory to equipment gap is weakly positive, with an interval that includes zero and a result far from the false-discovery-rate threshold.",
+        "Likely mechanical: the target's own leg matches the imbalance."
+      ],
+      "limitations": [
+        "high mechanical dependence"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X18",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "equipment",
+        "signal": "expansion_gap_equipment_foundries__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "foundries",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Equipment activity running ahead of the foundry asset base implies tools still to be installed and capitalized.",
+      "statistical_rationale": [
+        "The equipment to foundry expansion gap shows no meaningful association with foundry PP&E growth.",
+        "Walk-forward over very few forecasts is much worse than the baseline."
+      ],
+      "limitations": [
+        "too few rolling windows",
+        "sensitive to 2017"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent."
+    },
+    {
+      "id": "TR-X19",
+      "category": "cross_subsector_imbalance",
+      "registry_priority": "secondary",
+      "source": {
+        "subsector": "equipment",
+        "signal": "expansion_gap_equipment_memory__raw",
+        "variant": "raw"
+      },
+      "target": {
+        "subsector": "memory",
+        "signal": "ppe_growth_yoy",
+        "variant": "standardized_subsector_aggregate"
+      },
+      "frequency_alignment": "QQ",
+      "primary_variant": "raw",
+      "aggregation_method": "equal_weighted",
+      "predetermined_lag": 2,
+      "lag_units": "quarters",
+      "expected_direction": "positive",
+      "statistical_evidence_class": "inconclusive",
+      "retained_basis": null,
+      "final_decision": "Deprioritize",
+      "research_priority": null,
+      "economic_rationale": "Equipment activity running ahead of the memory asset base implies memory capacity additions to come.",
+      "statistical_rationale": [
+        "The equipment to memory expansion gap and memory PP&E growth two quarters later are positively related, with an interval that excludes zero, but the result misses the false-discovery-rate threshold.",
+        "A single component fits as well as the imbalance, and the standardized variant flips sign."
+      ],
+      "limitations": [
+        "too few rolling windows",
+        "high mechanical dependence"
+      ],
+      "decision_rationale": "Deprioritized because the evidence at this sample size is inconclusive; this does not show that the economic channel is absent. TR-S07 covers the same channel without the imbalance construction."
+    }
+  ]
+}
