@@ -11,6 +11,11 @@ Cross-subsector decisions are variant-specific (raw / acceleration / standardize
 A dependency map lists every company-level / within-subsector input of a retained
 cross-subsector signal, with its standalone decision, so deprioritized inputs are
 kept.
+
+Public fallback: the exploratory documents are private. When none of them records a
+decision (absent, or only the blank templates written by the exploratory runner), the
+committed config/signal_selection.json is validated and used unchanged. It is never
+rebuilt from data and never overwritten in that case.
 """
 from __future__ import annotations
 
@@ -20,8 +25,10 @@ import re
 import pandas as pd
 
 from signal_engineering import subsector_config as cfg
+from signal_engineering.common import SignalError
 
 VALID = ("Retain", "Deprioritize")
+FROM_DOCUMENTS, FROM_COMMITTED = "exploratory_documents", "committed_selection"
 SUB_TABLE_RE = re.compile(r"^\|\s*`([a-z0-9_]+)`\s*\|\s*([^|]*?)\s*\|", re.M)
 CROSS_TABLE_RE = re.compile(r"^\|\s*`([a-z0-9_]+)`\s*\|\s*[^|]*?\|\s*([^|]*?)\s*\|", re.M)
 BLOCK_RE = re.compile(r"^\*\*Signal:\*\* `([a-z0-9_]+)`", re.M)
@@ -195,6 +202,93 @@ def dependencies(entries: list[dict], registry: pd.DataFrame, company_dec: dict)
 # --------------------------------------------------------------------------- #
 def load(path=None) -> dict:
     return json.loads((path or cfg.SELECTION_FILE).read_text(encoding="utf-8"))
+
+
+def documents_available(doc_files: dict | None = None) -> bool:
+    """True if at least one exploratory document exists and records a valid decision.
+
+    Default: all seven documents. Blank templates do not count. When only some documents hold
+    decisions this is still True, so an incomplete set fails in the parser instead of being
+    silently mixed with the committed selection."""
+    files = {**cfg.DOC_FILES, "cross_subsector": cfg.CROSS_DOC} if doc_files is None else doc_files
+    for name, path in files.items():
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        table = table_decisions(text, cross=name == "cross_subsector").values()
+        boxes = (d for ticks in checkbox_decisions(text).values() for d in ticks)
+        if any(d in VALID for d in (*table, *boxes)):
+            return True
+    return False
+
+
+def committed_errors(sel: dict) -> list[str]:
+    """Structural problems of a committed selection (no data needed)."""
+    missing = {"entries", "dependencies", "conflicts"} - set(sel)
+    if missing:
+        return [f"missing sections {sorted(missing)}"]
+    errs, seen = [], set()
+    for e in sel["entries"]:
+        absent = {"signal", "level", "decision", "target_subsector"} - set(e)
+        if absent:
+            errs.append(f"entry {e.get('signal')!r}: missing fields {sorted(absent)}")
+            continue
+        key = (e["level"], e["target_subsector"], e["signal"])
+        if e["level"] not in ("company", "cross_subsector"):
+            errs.append(f"{key}: unknown level")
+        if e["decision"] not in VALID:
+            errs.append(f"{key}: decision {e['decision']!r} is not one of {VALID}")
+        if e["target_subsector"] not in cfg.SUBSECTORS:
+            errs.append(f"{key}: unknown subsector")
+        if key in seen:
+            errs.append(f"{key}: duplicate entry")
+        seen.add(key)
+    errs += [f"{s}: no company-level decision" for s in cfg.SUBSECTORS if not any(k[:2] == ("company", s) for k in seen)]
+    return errs
+
+
+def validate_committed(sel: dict, schema: pd.DataFrame, registry: pd.DataFrame) -> list[str]:
+    """Problems of a committed selection against the signal schema and the cross-subsector registry."""
+    errs = committed_errors(sel)
+    if errs:
+        return errs
+    company = {(e["target_subsector"], e["signal"]): e["decision"] for e in sel["entries"] if e["level"] == "company"}
+    cross = {e["signal"] for e in sel["entries"] if e["level"] == "cross_subsector"}
+    known, reg = set(schema["signal_name"]), set(registry["signal_name"])
+    errs += [f"company signal not in the signal schema: {s}" for s in sorted({k[1] for k in company} - known)]
+    errs += [f"cross-subsector signal not in the registry: {s}" for s in sorted(cross - reg)]
+    errs += [f"cross-subsector signal without a committed decision: {s}" for s in sorted(reg - cross)]
+    if not errs and dependencies(sel["entries"], registry, company) != sel["dependencies"]:
+        errs.append("committed dependencies differ from the cross-subsector registry")
+    return errs
+
+
+def load_committed(path=None) -> dict:
+    """The committed selection, structurally validated. Raises SignalError if absent or invalid."""
+    path = path or cfg.SELECTION_FILE
+    if not path.exists():
+        raise SignalError(f"no exploratory documents with decisions and no committed selection at {path}")
+    sel = load(path)
+    errs = committed_errors(sel)
+    if errs:
+        raise SignalError(f"invalid committed selection {path.name}: " + "; ".join(errs[:10]))
+    return sel
+
+
+def committed_company_decisions(subsector: str, path=None) -> dict[str, str]:
+    return {e["signal"]: e["decision"] for e in load_committed(path)["entries"]
+            if e["level"] == "company" and e["target_subsector"] == subsector}
+
+
+def resolve(schema: pd.DataFrame, registry: pd.DataFrame) -> tuple[dict, str]:
+    """(selection, source): parsed from the documents when available, else the committed file unchanged."""
+    if documents_available():
+        return build(schema, registry), FROM_DOCUMENTS
+    sel = load_committed()
+    errs = validate_committed(sel, schema, registry)
+    if errs:
+        raise SignalError(f"invalid committed selection {cfg.SELECTION_FILE.name}: " + "; ".join(errs[:10]))
+    return sel, FROM_COMMITTED
 
 
 def retained_company(sel: dict) -> dict[str, list[str]]:

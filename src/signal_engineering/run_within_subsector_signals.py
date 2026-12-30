@@ -9,7 +9,8 @@ values and availability dates), data/processed/panels/monthly_company_panel.csv
 (market capitalisation for the aggregate sales yield), data/signals/company_level/
 monthly_signals.csv (point-in-time monthly company signals), data/processed/metadata/
 companies.csv (company -> subsector) and the six subsector exploratory documents
-(researcher Retain / Deprioritize decisions, parsed read-only).
+(researcher Retain / Deprioritize decisions, parsed read-only). Those documents are
+private; without them the committed config/signal_selection.json supplies the decisions.
 Outputs: data/signals/within_subsector/*.csv and aggregation_validation_summary.md.
 
 Run this BEFORE run_cross_subsector_signals.py, which consumes the quarterly

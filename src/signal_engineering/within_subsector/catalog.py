@@ -303,12 +303,16 @@ CONTROLS = ["total_return_usd_3m", "total_return_usd_12m", "pe_ratio", "earnings
 
 
 # --------------------------------------------------------------------------- #
-# Researcher decisions (read-only parse of the exploratory documents)
+# Researcher decisions (read-only parse of the exploratory documents; when those private
+# documents hold no decisions, the committed config/signal_selection.json is used unchanged)
 # --------------------------------------------------------------------------- #
 DECISION_RE = re.compile(r"^\|\s*`([a-z0-9_]+)`\s*\|\s*(Retain|Deprioritize|Investigate further)\s*\|", re.I)
 
 
 def researcher_decisions(subsector: str) -> dict[str, str]:
+    from signal_engineering import signal_selection as selection   # deferred: imports this package's config
+    if not selection.documents_available({s: config.EXPLORATORY_DOCS / f"{s}.md" for s in config.SUBSECTORS}):
+        return selection.committed_company_decisions(subsector)
     path = config.EXPLORATORY_DOCS / f"{subsector}.md"
     text = path.read_text(encoding="utf-8")
     part = text.split("## 6.", 1)

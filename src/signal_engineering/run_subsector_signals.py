@@ -8,6 +8,9 @@ Requires the company-level, within-subsector and cross-subsector outputs. Writes
 config/signal_selection.json and data/signals/{standardized,subsector_level,final}/
 only; every input directory and the exploratory documents are hashed before and
 after the run and must be unchanged.
+
+The exploratory documents are private. When they hold no decisions, the committed
+config/signal_selection.json is validated, used unchanged and not rewritten.
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ from signal_engineering import signal_selection as sel_mod  # noqa: E402
 from signal_engineering import standardization as stdz  # noqa: E402
 from signal_engineering import subsector_aggregation as agg_mod  # noqa: E402
 from signal_engineering import subsector_config as cfg  # noqa: E402
-from signal_engineering.common import Issues, assign_period, hash_tree, sha256, write_csv  # noqa: E402
+from signal_engineering.common import Issues, SignalError, assign_period, hash_tree, sha256, write_csv  # noqa: E402
 from signal_engineering.cross_subsector.standardization import rolling_z  # noqa: E402
 
 log = logging.getLogger("subsector_signals")
@@ -277,7 +280,8 @@ def validate(data, sel, qz, zp, c, agg, xm, pans, issues: Issues) -> None:
 # Run
 # --------------------------------------------------------------------------- #
 def compute(data: dict) -> dict:
-    sel = sel_mod.build(data["schema"], data["registry"])
+    sel, sel_source = sel_mod.resolve(data["schema"], data["registry"])
+    log.info("signal selection source: %s", sel_source)
     q_sigs, m_sigs = to_standardize(sel, data["schema"])
     log.info("standardizing %d quarterly and %d monthly signals", len(q_sigs), len(m_sigs))
     qz, zp = standardize(data, q_sigs, m_sigs)
@@ -287,7 +291,7 @@ def compute(data: dict) -> dict:
     months = pd.DatetimeIndex(sorted(data["monthly"]["month_end"].unique()))
     xm = cross_monthly(cross_series(data, sel), months)
     pans = panels(agg, xm, sel, months)
-    return {"sel": sel, "qz": qz, "zp": zp, "c": c, "agg": agg, "xm": xm, "pans": pans}
+    return {"sel": sel, "sel_source": sel_source, "qz": qz, "zp": zp, "c": c, "agg": agg, "xm": xm, "pans": pans}
 
 
 def run(dry_run: bool = False) -> int:
@@ -301,6 +305,7 @@ def run(dry_run: bool = False) -> int:
     data = load()
     r = compute(data)
     issues = Issues()
+    issues.add("info", "signal_selection_source", r["sel_source"])
     validate(data, r["sel"], r["qz"], r["zp"], r["c"], r["agg"], r["xm"], r["pans"], issues)
     after = snap()
     if before != after:
@@ -343,8 +348,9 @@ def run(dry_run: bool = False) -> int:
     w(iss[iss["check"].isin(["z_after_month_end", "current_in_history", "near_zero_std", "extreme_z"])],
       "std_validation")
     if not dry_run:
-        cfg.SELECTION_FILE.parent.mkdir(exist_ok=True)
-        cfg.SELECTION_FILE.write_text(json.dumps(r["sel"], indent=2, default=str) + "\n", encoding="utf-8")
+        if r["sel_source"] == sel_mod.FROM_DOCUMENTS:      # the committed selection is never rewritten
+            cfg.SELECTION_FILE.parent.mkdir(exist_ok=True)
+            cfg.SELECTION_FILE.write_text(json.dumps(r["sel"], indent=2, default=str) + "\n", encoding="utf-8")
         cfg.OUTPUTS["selection_summary"].write_text(sel_mod.summary_markdown(r["sel"]), encoding="utf-8")
     n_c = len(issues.criticals())
     log.info("issues: %d critical, %d warning, %d info", n_c, (iss["severity"] == "warning").sum(),
@@ -358,7 +364,11 @@ def main(argv=None) -> int:
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO, format="%(message)s")
-    return run(a.dry_run)
+    try:
+        return run(a.dry_run)
+    except SignalError as e:
+        log.error("FAILED: %s", e)
+        return 1
 
 
 if __name__ == "__main__":

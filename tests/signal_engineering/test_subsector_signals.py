@@ -184,7 +184,7 @@ need = pytest.mark.skipif(not (cfg.OUTPUTS["panel_equal"].exists() and cfg.SELEC
 @need
 def test_selection_matches_documents_and_signals_exist():
     sel = S.load()
-    rebuilt = S.build(pd.read_csv(cfg.INPUTS["schema"]), pd.read_csv(cfg.INPUTS["cross_registry"]))
+    rebuilt, _ = S.resolve(pd.read_csv(cfg.INPUTS["schema"]), pd.read_csv(cfg.INPUTS["cross_registry"]))
     assert json.loads(json.dumps(rebuilt, default=str)) == sel
     assert {e["decision"] for e in sel["entries"]} <= {"Retain", "Deprioritize"}
     q = set(pd.read_csv(cfg.INPUTS["quarterly"], usecols=["signal"])["signal"])

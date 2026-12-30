@@ -3,7 +3,7 @@
     python3 src/signal_engineering/run_company_signals.py            # compute, validate, write
     python3 src/signal_engineering/run_company_signals.py --dry-run  # compute and validate, write nothing
 
-Specification: project-notes/signal-engineering.md (Sections 1.1-1.7).
+Specification: project-notes/supply-demand-signal-engineering.md (Sections 1.1-1.7).
 Inputs (read-only): data/processed/panels/*, data/processed/cleaned/{expectations,
 ibes_actuals,historical_pe,fx_data}.csv, data/processed/metadata/companies.csv.
 Outputs: data/signals/company_level/{quarterly_signals,monthly_signals,
