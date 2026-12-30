@@ -281,6 +281,8 @@ def test_monthly_listing_defines_eligibility():
 # --------------------------------------------------------------------------- #
 # Selection and written datasets (skipped when the outputs have not been generated)
 # --------------------------------------------------------------------------- #
+@pytest.mark.skipif(not (config.EXPLORATORY_DOCS / "chip_design.md").exists(),
+                    reason="exploratory analysis notes not present (private results)")
 def test_selection_keeps_deprioritized_section3_dependencies():
     from signal_engineering.cross_subsector import capacity_investment, demand_transmission, imbalances
     rels = [r for m in (demand_transmission, imbalances, capacity_investment) for r in m.RELATIONSHIPS]

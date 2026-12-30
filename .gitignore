@@ -26,6 +26,14 @@
 # Forecasting results, diagnostics and figures
 /project-notes/forecasting-analysis/
 
+# Explicit entries required by the pipelines' own .gitignore safety checks
+# (src/forecasting/config.py, src/temporal_modelling/config.py: GITIGNORE_REQUIRED).
+# Already covered by the broader patterns above.
+data/forecasting/
+project-notes/forecasting-analysis/figures/
+data/temporal/
+project-notes/temporal-analysis/figures/
+
 # ============================================================
 # Credentials and Local Configuration
 # ============================================================

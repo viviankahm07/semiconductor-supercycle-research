@@ -60,6 +60,9 @@ def real_run():
     from signal_engineering.common import Issues, hash_tree, load_inputs
     from signal_engineering.run_company_signals import compute
 
+    missing = [p for p in config.INPUTS.values() if not p.exists()]
+    if missing:
+        pytest.skip(f"processed data not available (licensed data): {len(missing)} input file(s) missing")
     before = {**hash_tree(config.RAW_DIR), **hash_tree(config.PROCESSED_DIR)}
     data = load_inputs()
     issues = Issues()
