@@ -6,6 +6,7 @@
 /data/*
 !/data/README.md
 !/data/.gitkeep
+!/data/data-testing/
 
 # Legacy data directories and collection backups
 /src/scripts/data/
