@@ -1,0 +1,5 @@
+# Only for the LSEG collection scripts in src/scripts/ (Python 3.12).
+# They open a "desktop.workspace" session: LSEG Workspace must be installed, running and signed in
+# with an account licensed for the requested data. Not needed for tests or any later pipeline stage.
+-r requirements.txt
+lseg-data==2.1.1

@@ -1,5 +1,6 @@
-# Python 3.12. Versions are the ones the pipeline was developed and run with.
+# Python 3.12. Versions are the ones the pipeline and the test suite are run with.
 # Posterior draws are reproducible for a fixed seed only with the same pymc / pytensor / numpy versions.
+# LSEG data collection needs requirements-collection.txt in addition; nothing else does.
 numpy==1.26.4
 pandas==2.2.0
 scipy==1.12.0
@@ -10,9 +11,9 @@ matplotlib==3.8.2
 pymc==5.25.1
 pytensor==2.31.7
 arviz==0.23.4
-xarray>=2024.1
-h5netcdf>=1.3        # netCDF backend used to save and load posterior InferenceData
-h5py>=3.10
+xarray==2026.9.0
+h5netcdf==1.9.0      # netCDF backend used to save and load posterior InferenceData
+h5py==3.16.0
 
 # tests
-pytest>=8
+pytest==9.2.0

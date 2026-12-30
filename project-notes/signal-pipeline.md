@@ -37,6 +37,25 @@ Stage 3 requires the stage 2 outputs and stage 4 requires stages 1-3; each stops
 later stages. The exploratory documents (`project-notes/exploratory_analysis.md/*.md`) are created only when
 missing; reruns never overwrite observations, reasoning or decision checkboxes.
 
+## Signal selection source
+
+Stages 2 and 4 need the researcher's Retain / Deprioritize decisions. The seven exploratory documents that record them
+contain licensed-data derivatives, so they are private.
+
+| Situation | Behaviour |
+|---|---|
+| The documents record decisions | Decisions are parsed from the documents, as in the original research. Stage 4 writes `config/signal_selection.json`. |
+| No document records a decision (absent, or blank templates created by the exploratory runners) | The committed `config/signal_selection.json` is used unchanged and never rewritten. |
+| Only some documents record decisions | The run fails. The two sources are never mixed. |
+
+Before use, the committed file is checked for valid and unique decisions. Stage 4 also checks that every signal exists in
+the company signal schema and the cross-subsector registry, that every registry signal has a decision, and that the
+listed dependencies match the registry. Any mismatch stops the run. Stage 4 records the source used as
+`signal_selection_source` in `data/signals/final/validation_issues.csv`.
+
+The later stages do not read the private documents: temporal modelling reads
+`config/temporal_relationship_selection.json`, and forecasting reads the JSON files in `config/`.
+
 ## Outputs
 
 | Stage | Directory | Main files |

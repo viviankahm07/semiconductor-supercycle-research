@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Checks tracked paths only; file contents are never printed.
+      - name: Reject tracked datasets, results and model artifacts
+        run: |
+          blocked=$(git ls-files \
+            | grep -vxE 'data/(README\.md|\.gitkeep)' \
+            | grep -iE '^(data|private-results|src/scripts/data)/|^project-notes/(exploratory_analysis|temporal-analysis|forecasting-analysis)|\.(csv|tsv|parquet|feather|xlsx?|nc|pkl|pickle|joblib|h5|hdf5|npy|npz|db|sqlite)$|(^|/)(\.env|credentials\.json|secrets\.json|(lseg-data|refinitiv-data|eikon-data)\.config\.json)$' \
+            || true)
+          if [ -n "$blocked" ]; then
+            echo "::error::Restricted paths are tracked:"
+            echo "$blocked"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      # Tests that need licensed data skip themselves; no LSEG session or secret is used.
+      - name: Run tests
+        run: python -m pytest -q -rs

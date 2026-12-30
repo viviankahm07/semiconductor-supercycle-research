@@ -1,4 +1,7 @@
 # Semiconductor Supercycles
+
+[![tests](https://github.com/viviankahm07/semiconductor-supercycle-research/actions/workflows/tests.yml/badge.svg)](https://github.com/viviankahm07/semiconductor-supercycle-research/actions/workflows/tests.yml)
+
 ### Quantitative Investment Research & Bayesian Subsector Forecasting
 
 **Python · Pandas · NumPy · SciPy · PyMC · LSEG Refinitiv**
@@ -159,42 +162,42 @@ The analysis distinguishes relationships that predict future business fundamenta
 
 Estimate the probability that a semiconductor subsector outperforms an equal-weighted semiconductor benchmark over the following three months.
 
-For subsector \(s\) at forecast date \(t\):
+For subsector $s$ at forecast date $t$:
 
-\[
+```math
 y_{s,t} =
 \begin{cases}
 1, & R_{s,t\rightarrow t+3} > R_{b,t\rightarrow t+3} \\
 0, & \text{otherwise}
 \end{cases}
-\]
+```
 
 ### Bayesian Logistic Regression
 
 A pooled Bayesian logistic regression model estimates:
 
-\[
+```math
 P(y_{s,t}=1 \mid \alpha_s,\boldsymbol{\beta},\mathbf{x}_{s,t})
 =
 \sigma(\alpha_s+\boldsymbol{\beta}^{T}\mathbf{x}_{s,t})
-\]
+```
 
 where:
 
-- \(\alpha_s\) represents a subsector-specific intercept.
-- \(\boldsymbol{\beta}\) represents shared feature coefficients.
-- \(\mathbf{x}_{s,t}\) represents point-in-time forecasting features.
-- \(\sigma\) is the logistic sigmoid function.
+- $\alpha_s$ represents a subsector-specific intercept.
+- $\boldsymbol{\beta}$ represents shared feature coefficients.
+- $\mathbf{x}_{s,t}$ represents point-in-time forecasting features.
+- $\sigma$ is the logistic sigmoid function.
 
 Regularizing Normal priors are assigned to the model parameters:
 
-\[
+```math
 \alpha_s \sim \mathcal{N}(0,1^2)
-\]
+```
 
-\[
+```math
 \beta_j \sim \mathcal{N}(0,0.5^2)
-\]
+```
 
 Posterior distributions are estimated using Markov Chain Monte Carlo with the No-U-Turn Sampler (NUTS) implemented in PyMC.
 
@@ -290,30 +293,36 @@ The absence of demonstrated predictive power should not be interpreted as eviden
 ## 10. Repository Structure
 
 ```text
-semiconductor-supercycles/
-├── config/                  # Research and model specifications
+semiconductor-supercycle-research/
+├── .github/workflows/        # Continuous integration (synthetic tests)
+├── config/                   # Signal, relationship and model specifications (JSON)
+├── data/                     # Git-ignored; only README.md is distributed
+├── project-notes/            # Research methodology and decision log
 ├── src/
-│   ├── scripts/             # LSEG data collection
-│   ├── preprocessing/       # Point-in-time data preparation
-│   ├── signal_engineering/  # Company and subsector signals
-│   ├── exploratory_analysis/# Economic signal investigation
-│   ├── temporal_modelling/  # Lead-lag and relationship analysis
-│   └── forecasting/         # Bayesian modelling and backtesting
-├── tests/                   # Unit and integration tests
-├── project-notes/           # Research methodology
-├── requirements.txt
+│   ├── scripts/              # LSEG data collection
+│   ├── preprocessing/        # Point-in-time data preparation
+│   ├── signal_engineering/   # Company, subsector and cross-subsector signals
+│   ├── exploratory_analysis/ # Signal plots and review documents
+│   ├── temporal_modelling/   # Lead-lag and relationship analysis
+│   └── forecasting/          # Bayesian modelling and backtesting
+├── tests/                    # Unit and integration tests, by stage
+├── requirements.txt          # Research and test dependencies
+├── requirements-collection.txt # Adds the LSEG Data Library
 └── README.md
 ```
 
+Start with [project-planning.md](project-notes/project-planning.md) for the research plan and
+[signal-pipeline.md](project-notes/signal-pipeline.md) for the signal-stage runbook.
+
 ## 11. Installation and Reproducibility
 
-Clone the repository and install the Python dependencies:
+Requires **Python 3.12**. Clone the repository and install the pinned dependencies:
 
 ```bash
 git clone https://github.com/viviankahm07/semiconductor-supercycle-research.git
 cd semiconductor-supercycle-research
 
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -324,39 +333,61 @@ Run the test suite:
 python3 -m pytest
 ```
 
+The tests need no LSEG subscription, credentials or data. Synthetic tests always run. Tests that check real pipeline
+outputs skip automatically when the licensed data is absent. The same suite runs on GitHub Actions.
+
 ### Research Pipeline
 
-After collecting the required data and completing preprocessing,
-the principal research stages can be executed using:
+Empirical reproduction requires authorized access to the underlying LSEG datasets. Collection needs
+`requirements-collection.txt` and a running, signed-in LSEG Workspace session; see [data/README.md](data/README.md) for
+the collection commands. Then run the stages in this order from the repository root:
 
 ```bash
-# Company-level signal construction
+# 1. Point-in-time preprocessing
+python3 src/preprocessing/run_preprocessing.py
+
+# 2. Company-level signals
 python3 src/signal_engineering/run_company_signals.py
 
-# Temporal relationship analysis
+# 3. Within-subsector aggregates
+python3 src/signal_engineering/run_within_subsector_signals.py
+
+# 4. Cross-subsector signals
+python3 src/signal_engineering/run_cross_subsector_signals.py
+
+# 5. Signal selection, standardization and final research panels
+python3 src/signal_engineering/run_subsector_signals.py
+
+# 6. Temporal relationship analysis
 python3 src/temporal_modelling/run_temporal_analysis.py
 
-# Forecasting dataset preparation
+# 7. Forecasting dataset preparation
 python3 src/forecasting/run_dataset_preparation.py
 
-# Bayesian posterior estimation
+# 8. Bayesian posterior estimation
 python3 src/forecasting/run_model_estimation.py
 
-# Held-out forecasting and portfolio backtesting
+# 9. Held-out forecasting and portfolio backtesting
 python3 src/forecasting/run_out_of_sample.py --approve-testing
 ```
 
-Additional aggregation, signal-selection and preprocessing
-steps are documented in the research methodology.
+Each stage stops if its inputs are missing. The optional exploratory figures are produced after stage 5 by
+`src/exploratory_analysis/run_exploratory_analysis.py` and `run_cross_subsector_analysis.py`.
 
-Full empirical reproduction requires authorized access to the
-underlying LSEG datasets.
+### Signal Selection Without the Private Notes
+
+Retain / Deprioritize decisions were made in exploratory notes that contain licensed-data derivatives and are not
+distributed. When those notes are absent, stages 3 and 5 validate the committed
+[config/signal_selection.json](config/signal_selection.json) and use it unchanged. Decisions are never re-derived from
+data. Details are in [signal-pipeline.md](project-notes/signal-pipeline.md#signal-selection-source).
 
 ## 12. Data Availability
 
 This project uses licensed financial data obtained through LSEG Workspace (formerly Refinitiv).
 
 The public repository is intended to distribute original source code, research methodology, model specifications and synthetic tests, not licensed datasets.
+
+See [data/README.md](data/README.md) for the required sources and what works without them.
 
 Raw financial data, processed datasets, generated signal time series, fitted model artifacts and restricted research outputs are excluded from public distribution.
 
