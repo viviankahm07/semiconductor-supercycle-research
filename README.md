@@ -310,8 +310,8 @@ semiconductor-supercycles/
 Clone the repository and install the Python dependencies:
 
 ```bash
-git clone https://github.com/viviankahm07/semiconductor-supercycles.git
-cd semiconductor-supercycles
+git clone https://github.com/viviankahm07/semiconductor-supercycle-research.git
+cd semiconductor-supercycle-research
 
 python3 -m venv .venv
 source .venv/bin/activate
