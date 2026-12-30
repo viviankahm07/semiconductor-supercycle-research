@@ -26,3 +26,8 @@ project-notes/exploratory_analysis*/figures/
 # (regenerate: python3 src/temporal_modelling/run_temporal_analysis.py)
 data/temporal/
 project-notes/temporal-analysis/figures/
+
+# Forecasting dataset preparation outputs and figures derived from licensed Refinitiv data
+# (regenerate: python3 src/forecasting/run_dataset_preparation.py)
+data/forecasting/
+project-notes/forecasting-analysis/figures/

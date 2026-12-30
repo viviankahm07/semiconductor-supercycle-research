@@ -1,0 +1,111 @@
+{
+  "_description": "Bayesian forecasting model estimation, validation and evaluation parameters. Feature lists and model membership are read from config/forecasting_features.json; dataset construction parameters from config/forecasting_config.json. Read by src/forecasting/model_config.py.",
+  "version": "1.0",
+  "approved_research_decisions": [
+    "Coverage gate accepted, including packaging_testing's short common sample",
+    "Existing staleness rules, momentum exclusions and execution methodology (short-halt and exchange-closure treatment) preserved",
+    "13 primary features retained; S11 (customer_capex_acceleration) is a predefined robustness extension",
+    "Neutral zero-centred Normal priors; pooled Bayesian logistic regression with five subsector intercepts and no global intercept",
+    "MCMC with PyMC NUTS; one fixed posterior per model from analysis-period observations; no updating during testing",
+    "Equal weighting is the primary methodology"
+  ],
+  "dataset_stage": {
+    "run_metadata": "data/forecasting/diagnostics/run_metadata.json",
+    "gate_results": "data/forecasting/diagnostics/coverage_gate_results.json",
+    "datasets_dir": "data/forecasting/datasets"
+  },
+  "priors": {
+    "intercept": {"distribution": "normal", "mean": 0.0, "sd": 1.0},
+    "coefficient": {"distribution": "normal", "mean": 0.0, "sd": 0.5},
+    "note": "Independent and sign-neutral. Any change must be justified from analysis-period prior predictive behaviour before the testing period is opened; testing performance must never be used."
+  },
+  "sampler": {
+    "production": {"chains": 4, "tune": 1000, "draws": 2000, "target_accept": 0.9, "cores": 4, "max_treedepth": 10},
+    "random_seed": 20260101,
+    "seed_rule": "each fit uses random_seed + crc32(fit_id) mod 100000, so fits are reproducible independently of run order"
+  },
+  "prior_predictive": {
+    "draws": 1000,
+    "extreme_low": 0.05,
+    "extreme_high": 0.95,
+    "flag_if_extreme_share_above": 0.25,
+    "note": "Share of prior-implied probabilities below extreme_low or above extreme_high across draws and observations; a screening flag only, never an optimisation target."
+  },
+  "convergence": {
+    "rhat_max": 1.01,
+    "ess_bulk_min": 400,
+    "ess_tail_min": 400,
+    "max_divergences": 0,
+    "mcse_mean_to_sd_max": 0.1,
+    "note": "Screening diagnostics, not guarantees of model quality. MCMC effective sample size is numerical efficiency, not the number of independent economic observations."
+  },
+  "credible_interval": 0.9,
+  "baselines": {
+    "naive_probability": 0.5,
+    "beta_bernoulli_prior": {"a": 1.0, "b": 1.0}
+  },
+  "fits": {
+    "primary_ablation": {
+      "sample": "common_primary",
+      "dataset": "common_primary_model_dataset.csv",
+      "models": ["traditional", "model_1", "model_2", "model_3"]
+    },
+    "s11_comparison": {
+      "sample": "common_s11",
+      "dataset": "common_s11_extension_comparison_dataset.csv",
+      "models": ["model_3", "model_3_s11_extension"]
+    },
+    "full_coverage_supplementary": {
+      "sample": "full",
+      "models": ["traditional", "model_1", "model_2", "model_3", "model_3_s11_extension"],
+      "note": "Each model on its own complete-case dataset; a robustness comparison, never the primary ablation."
+    },
+    "identical_fit_rule": "Two fits with the same feature list and the same training observations are estimated once and recorded as an alias."
+  },
+  "chronological_validation": {
+    "sample": "common_primary",
+    "design": "expanding window; folds fixed from calendar and coverage before any validation performance was computed",
+    "folds": [
+      {"name": "2020H1", "validation_start": "2020-01-31", "validation_end": "2020-06-30"},
+      {"name": "2020H2", "validation_start": "2020-07-31", "validation_end": "2020-12-31"},
+      {"name": "2021", "validation_start": "2021-01-31", "validation_end": "2021-08-31"}
+    ],
+    "training_rule": "common-sample rows whose label_available_date is on or before the fold's first validation month-end (labels fully realised and observable at that forecast origin)",
+    "models": ["traditional", "model_1", "model_2", "model_3", "model_3_s11_extension"],
+    "requirements": {
+      "min_training_rows": 72,
+      "min_training_rows_note": "four rows per Model 3 parameter (13 slopes + 5 intercepts)",
+      "min_training_dates": 18,
+      "require_both_classes_in_training": true,
+      "require_nonconstant_applicable_features": true,
+      "min_training_rows_per_validated_subsector": 6,
+      "min_training_rows_per_validated_subsector_note": "six monthly rows = two non-overlapping three-month label windows; a subsector with fewer training rows is excluded from that fold's validation set (its intercept would be essentially its prior) and the exclusion is recorded"
+    }
+  },
+  "evaluation": {
+    "probability_clip": 1e-6,
+    "classification_threshold": 0.5,
+    "classification_rule": "predicted class 1 if probability > threshold, else 0",
+    "calibration_bins": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    "ic_min_cross_section": 4,
+    "bootstrap": {"n_resamples": 2000, "block_length_dates": 3, "method": "circular moving-block bootstrap over ordered forecast dates (all subsector rows of a date are kept together)"},
+    "nonoverlapping_step_months": 3
+  },
+  "portfolio": {
+    "n_long": 2,
+    "weighting": "equal",
+    "rebalancing": "monthly",
+    "require_all_subsector_forecasts": true,
+    "tie_break": "higher probability first; exact ties broken by the fixed prediction_universe order in config/forecasting_config.json",
+    "transaction_cost_bps": [0, 10, 25],
+    "transaction_cost_note": "Hypothetical illustrative costs charged per unit of notional traded (buys plus sells); not realised transaction costs.",
+    "periods_per_year": 12,
+    "annualisation_note": "sqrt(12) scaling of the monthly information ratio assumes serially uncorrelated monthly active returns with constant variance"
+  },
+  "testing": {
+    "data_end": "2026-12-31",
+    "approval_flag": "--approve-testing",
+    "primary_fits_sample": "common_primary",
+    "note": "The out-of-sample command refuses to run without the approval flag and without fitted production models that passed convergence screening."
+  }
+}

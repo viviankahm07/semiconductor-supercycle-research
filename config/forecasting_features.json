@@ -1,0 +1,1637 @@
+{
+  "version": "1.0-proposed",
+  "status": "pending_analysis_only_coverage_and_user_review",
+  "source_hashes": {
+    "signal_selection.json": "7591efe80b96373818690b643c566b840e133ca6a025cc35d1cf0d4a5b0b126f",
+    "temporal_relationship_selection.json": "638fa8d9fbeafe3336a8d2d4ff77282e06b1b9764a946def43c224d17acb935c",
+    "temporal_relationships.json": "7160df0b0f64514b6393ee9c149ecd469538ea4444d802fc4e76bdb6ef4541f3",
+    "signal_schema(1).csv": "2cd4acbc6d73699986a3c220466747629e50a50a89946f4b5d1ced9fc4d95f2d",
+    "signal_schema.csv": "287e339cc204a5dc38a70ee22baee10f6ce6364ae0fb2154a491090ec0eae9b9"
+  },
+  "research_periods": {
+    "analysis": "2015-2021",
+    "testing": "2022-2026"
+  },
+  "prediction_subsectors": [
+    "chip_design",
+    "memory",
+    "foundries",
+    "packaging_testing",
+    "equipment"
+  ],
+  "primary_method": "equal_weighted",
+  "key": [
+    "subsector",
+    "month_end"
+  ],
+  "models": {
+    "traditional": [
+      "momentum_3m",
+      "earnings_yield"
+    ],
+    "model_1": [
+      "momentum_3m",
+      "earnings_yield",
+      "revenue_growth",
+      "inventory_absorption",
+      "inventory_efficiency",
+      "margin_change",
+      "capex_growth",
+      "revenue_revision"
+    ],
+    "model_2": [
+      "momentum_3m",
+      "earnings_yield",
+      "revenue_growth",
+      "inventory_absorption",
+      "inventory_efficiency",
+      "margin_change",
+      "capex_growth",
+      "revenue_revision",
+      "demand_transmission_gap",
+      "demand_inventory_gap",
+      "demand_capacity_gap"
+    ],
+    "model_3": [
+      "momentum_3m",
+      "earnings_yield",
+      "revenue_growth",
+      "inventory_absorption",
+      "inventory_efficiency",
+      "margin_change",
+      "capex_growth",
+      "revenue_revision",
+      "demand_transmission_gap",
+      "demand_inventory_gap",
+      "demand_capacity_gap",
+      "customer_capex_revision",
+      "supplier_equipment_growth"
+    ],
+    "model_3_s11_extension": [
+      "momentum_3m",
+      "earnings_yield",
+      "revenue_growth",
+      "inventory_absorption",
+      "inventory_efficiency",
+      "margin_change",
+      "capex_growth",
+      "revenue_revision",
+      "demand_transmission_gap",
+      "demand_inventory_gap",
+      "demand_capacity_gap",
+      "customer_capex_revision",
+      "supplier_equipment_growth",
+      "customer_capex_acceleration"
+    ]
+  },
+  "features": [
+    {
+      "feature_id": "momentum_3m",
+      "feature_name": "momentum_3m",
+      "feature_family": "momentum",
+      "feature_set": "traditional",
+      "first_model": "traditional",
+      "economic_rationale": "Recent USD total return; conventional control.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "total_return_usd_3m",
+          "column": "total_return_usd_3m",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "observation date: end-of-day returns through d_m = last priced day on/before month end (<= 10 days)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "total_return_usd_3m",
+          "column": "total_return_usd_3m",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "observation date: end-of-day returns through d_m = last priced day on/before month end (<= 10 days)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "total_return_usd_3m",
+          "column": "total_return_usd_3m",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "observation date: end-of-day returns through d_m = last priced day on/before month end (<= 10 days)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "total_return_usd_3m",
+          "column": "total_return_usd_3m",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "observation date: end-of-day returns through d_m = last priced day on/before month end (<= 10 days)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "total_return_usd_3m",
+          "column": "total_return_usd_3m",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "observation date: end-of-day returns through d_m = last priced day on/before month end (<= 10 days)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "earnings_yield",
+      "feature_name": "earnings_yield",
+      "feature_family": "valuation",
+      "feature_set": "traditional",
+      "first_model": "traditional",
+      "economic_rationale": "Trailing earnings relative to price; missing P/E is not zero earnings.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "earnings_yield",
+          "column": "earnings_yield",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "P/E availability date (vendor date) <= month end, max age 45 days (monthly panel)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "earnings_yield",
+          "column": "earnings_yield",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "P/E availability date (vendor date) <= month end, max age 45 days (monthly panel)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "earnings_yield",
+          "column": "earnings_yield",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "P/E availability date (vendor date) <= month end, max age 45 days (monthly panel)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "earnings_yield",
+          "column": "earnings_yield",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "P/E availability date (vendor date) <= month end, max age 45 days (monthly panel)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "earnings_yield",
+          "column": "earnings_yield",
+          "dataset": "data/signals/company_level/monthly_signals.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "P/E availability date (vendor date) <= month end, max age 45 days (monthly panel)",
+          "formula": "mean across valid eligible listed constituent companies, min max(2, ceil(listed_count/2)); pooled training-only z-score"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "revenue_growth",
+      "feature_name": "revenue_growth",
+      "feature_family": "demand",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Realized revenue growth proxy for demand.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "inventory_absorption",
+      "feature_name": "inventory_absorption",
+      "feature_family": "inventory",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Revenue growth relative to inventory growth.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "inventory_absorption_gap",
+          "column": "ws__inventory_absorption_gap__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "inventory_absorption_gap",
+          "column": "ws__inventory_absorption_gap__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "inventory_absorption_gap",
+          "column": "ws__inventory_absorption_gap__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "inventory_absorption_gap",
+          "column": "ws__inventory_absorption_gap__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "inventory_absorption_gap",
+          "column": "ws__inventory_absorption_gap__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "supporting_relationships": [
+        "TR-W03",
+        "TR-W05"
+      ]
+    },
+    {
+      "feature_id": "inventory_efficiency",
+      "feature_name": "inventory_efficiency",
+      "feature_family": "inventory",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Negative DIO z: higher means fewer days relative to history.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "dio_days",
+          "column": "ws__dio_days__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": -1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "dio_days",
+          "column": "ws__dio_days__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": -1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "dio_days",
+          "column": "ws__dio_days__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": -1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "dio_days",
+          "column": "ws__dio_days__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": -1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "supporting_relationships": [
+        "TR-W08"
+      ]
+    },
+    {
+      "feature_id": "margin_change",
+      "feature_name": "margin_change",
+      "feature_family": "profitability",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Changes in profitability, rather than margin levels.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "gross_margin_change_yoy",
+          "column": "ws__gross_margin_change_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "gross_margin_change_yoy",
+          "column": "ws__gross_margin_change_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "gross_margin_change_yoy",
+          "column": "ws__gross_margin_change_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "gross_margin_change_yoy",
+          "column": "ws__gross_margin_change_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "gross_margin_change_yoy",
+          "column": "ws__gross_margin_change_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "capex_growth",
+      "feature_name": "capex_growth",
+      "feature_family": "capacity_investment",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Investment expansion, not physical capacity.",
+      "applicable_subsectors": [
+        "memory",
+        "foundries",
+        "packaging_testing"
+      ],
+      "mappings": {
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "capex_growth_yoy",
+          "column": "ws__capex_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "capex_growth_yoy",
+          "column": "ws__capex_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "capex_growth_yoy",
+          "column": "ws__capex_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "supporting_relationships": [
+        "TR-W06"
+      ]
+    },
+    {
+      "feature_id": "revenue_revision",
+      "feature_name": "revenue_revision",
+      "feature_family": "expectations",
+      "feature_set": "model_1",
+      "first_model": "model_1",
+      "economic_rationale": "Forward revenue expectation changes for the same target period.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "chip_design",
+          "signal": "revenue_revision_fq1",
+          "column": "ws__revenue_revision_fq1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "memory",
+          "signal": "revenue_revision_fq1",
+          "column": "ws__revenue_revision_fq1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "foundries",
+          "signal": "revenue_revision_fq1",
+          "column": "ws__revenue_revision_fq1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "packaging_testing",
+          "signal": "revenue_revision_fq1",
+          "column": "ws__revenue_revision_fq1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "equipment",
+          "signal": "revenue_revision_fq1",
+          "column": "ws__revenue_revision_fq1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": null,
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "supporting_relationships": [
+        "TR-W04",
+        "TR-W13"
+      ]
+    },
+    {
+      "feature_id": "demand_transmission_gap",
+      "feature_name": "demand_transmission_gap",
+      "feature_family": "cross_demand",
+      "feature_set": "model_2",
+      "first_model": "model_2",
+      "economic_rationale": "Source demand growth relative to receiving revenue growth. Equipment uses combined manufacturing CAPEX, avoiding overlapping customer proxies.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries",
+        "packaging_testing",
+        "equipment"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "end_market_demand",
+          "signal": "dt_end_market_to_chip_design__raw",
+          "column": "xs__dt_end_market_to_chip_design__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^DT_(A,B,t) = g^Demand_(A,t) - g^Revenue_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "end_market_demand",
+          "signal": "dt_end_market_to_memory__raw",
+          "column": "xs__dt_end_market_to_memory__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^DT_(A,B,t) = g^Demand_(A,t) - g^Revenue_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "chip_design",
+          "signal": "dt_chip_design_to_foundries__raw",
+          "column": "xs__dt_chip_design_to_foundries__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^DT_(A,B,t) = g^Demand_(A,t) - g^Revenue_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "packaging_testing": {
+          "target_subsector": "packaging_testing",
+          "source_subsector": "chip_design",
+          "signal": "dt_chip_design_to_packaging__raw",
+          "column": "xs__dt_chip_design_to_packaging__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^DT_(A,B,t) = g^Demand_(A,t) - g^Revenue_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "manufacturing_combined",
+          "signal": "equip_dt_manufacturing_to_equipment__raw",
+          "column": "xs__equip_dt_manufacturing_to_equipment__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "CAPEX^Mfg_t = CAPEX^Foundries_t + CAPEX^Memory_t + CAPEX^Packaging_t; g^MfgCAPEX_t = CAPEX^Mfg_t / CAPEX^Mfg_(t-4) - 1; S_t = g^MfgCAPEX_t - g^EquipmentRevenue_t; raw spread: first term - second term (YoY growth / YoY change)"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "demand_inventory_gap",
+      "feature_name": "demand_inventory_gap",
+      "feature_family": "cross_inventory",
+      "feature_set": "model_2",
+      "first_model": "model_2",
+      "economic_rationale": "Demand growth relative to target inventory accumulation.",
+      "applicable_subsectors": [
+        "chip_design",
+        "memory",
+        "foundries"
+      ],
+      "mappings": {
+        "chip_design": {
+          "target_subsector": "chip_design",
+          "source_subsector": "end_market_demand",
+          "signal": "inv_gap_end_market_chip_design__raw",
+          "column": "xs__inv_gap_end_market_chip_design__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^Inventory_(A,B,t) = g^Demand_(A,t) - g^Inventory_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "end_market_demand",
+          "signal": "inv_gap_end_market_memory__raw",
+          "column": "xs__inv_gap_end_market_memory__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^Inventory_(A,B,t) = g^Demand_(A,t) - g^Inventory_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "chip_design",
+          "signal": "inv_gap_chip_design_foundries__raw",
+          "column": "xs__inv_gap_chip_design_foundries__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^Inventory_(A,B,t) = g^Demand_(A,t) - g^Inventory_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "demand_capacity_gap",
+      "feature_name": "demand_capacity_gap",
+      "feature_family": "cross_capacity",
+      "feature_set": "model_2",
+      "first_model": "model_2",
+      "economic_rationale": "Demand growth relative to productive asset growth.",
+      "applicable_subsectors": [
+        "memory",
+        "foundries"
+      ],
+      "mappings": {
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "end_market_demand",
+          "signal": "cap_gap_end_market_memory__raw",
+          "column": "xs__cap_gap_end_market_memory__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^Capacity_(A,B,t) = g^Demand_(A,t) - g^PPE_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        },
+        "foundries": {
+          "target_subsector": "foundries",
+          "source_subsector": "chip_design",
+          "signal": "cap_gap_chip_design_foundries__raw",
+          "column": "xs__cap_gap_chip_design_foundries__raw__series_z",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly (calendar quarter-end observation dates)",
+          "availability_rule": "latest availability date of every company observation used (both terms, and the z history window); observation dates are calendar quarter ends; monthly: Cross-subsector signals are mapped only to their receiving (target) subsector. Month-end m takes the latest calendar quarter-end observation on or before m; a missing quarter is not filled from an earlier one.",
+          "formula": "existing series z of retained raw spread",
+          "raw_formula": "S^Capacity_(A,B,t) = g^Demand_(A,t) - g^PPE_(B,t); raw spread: first term - second term (YoY growth / YoY change)"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort"
+    },
+    {
+      "feature_id": "customer_capex_revision",
+      "feature_name": "customer_capex_revision",
+      "feature_family": "temporal_expectations",
+      "feature_set": "model_3",
+      "first_model": "model_3",
+      "economic_rationale": "Memory investment expectations may precede equipment revenue revisions.",
+      "applicable_subsectors": [
+        "equipment"
+      ],
+      "mappings": {
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "memory",
+          "signal": "capex_revision_fy1",
+          "column": "ws__capex_revision_fy1__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "monthly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": "TR-S05",
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "predetermined_economic_lag": "1 month"
+    },
+    {
+      "feature_id": "supplier_equipment_growth",
+      "feature_name": "supplier_equipment_growth",
+      "feature_family": "temporal_capacity",
+      "feature_set": "model_3",
+      "first_model": "model_3",
+      "economic_rationale": "Equipment activity may precede memory asset expansion.",
+      "applicable_subsectors": [
+        "memory"
+      ],
+      "mappings": {
+        "memory": {
+          "target_subsector": "memory",
+          "source_subsector": "equipment",
+          "signal": "revenue_growth_yoy",
+          "column": "ws__revenue_growth_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": "TR-S07",
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "predetermined_economic_lag": "2 quarters"
+    },
+    {
+      "feature_id": "customer_capex_acceleration",
+      "feature_name": "customer_capex_acceleration",
+      "feature_family": "temporal_realized",
+      "feature_set": "model_3_s11_extension",
+      "first_model": "model_3_s11_extension",
+      "economic_rationale": "Realized memory investment acceleration; weaker robustness, prespecified extension only.",
+      "applicable_subsectors": [
+        "equipment"
+      ],
+      "mappings": {
+        "equipment": {
+          "target_subsector": "equipment",
+          "source_subsector": "memory",
+          "signal": "capex_accel_yoy",
+          "column": "ws__capex_accel_yoy__z_ew",
+          "dataset": "data/signals/final/monthly_research_panel_equal_weighted.csv",
+          "multiplier": 1,
+          "lag_months": 0,
+          "native_frequency": "quarterly",
+          "availability_rule": "month-end cutoff; company z available on its source availability date",
+          "relationship_id": "TR-S11",
+          "formula": "multiplier * existing point-in-time standardized source value at forecast month"
+        }
+      },
+      "structural_missing": "zero after scaling, diagnostic applicability flag only",
+      "applicable_missing": "missing; complete-case model cohort",
+      "predetermined_economic_lag": "1 month"
+    }
+  ],
+  "temporal_dispositions": {
+    "TR-W02": "Context only: hyperscalers have no forecast target; do not infer a new downstream relationship.",
+    "TR-W03": "Supports inventory_absorption; no duplicate.",
+    "TR-W04": "Supports revenue_revision; no duplicate.",
+    "TR-W05": "Supports inventory_absorption; no duplicate.",
+    "TR-W06": "Supports capex_growth; tentative accounting-related evidence.",
+    "TR-W08": "Supports inventory_efficiency (negative DIO); no duplicate.",
+    "TR-W11": "Context only: tentative revenue–PP&E gap omitted from compact shared core.",
+    "TR-W13": "Supports revenue_revision; no duplicate.",
+    "TR-S05": "Primary customer_capex_revision, equipment.",
+    "TR-S07": "Primary supplier_equipment_growth, memory.",
+    "TR-S11": "Prespecified extension customer_capex_acceleration, equipment."
+  },
+  "retained_signal_audit": [
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_intensity",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_intensity_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "capex_revision_fy1",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "ppe_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "end_market_demand",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "Demand-driver context only; exposure via downstream gaps."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "dio_days",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_efficiency"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "expected_revenue_growth_yoy_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "gross_margin",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "gross_margin_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "margin_change"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "inventory_absorption_gap",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_absorption"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "inventory_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "revenue_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_growth"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_revision"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "revenue_surprise",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "capex_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "customer_capex_acceleration"
+    },
+    {
+      "subsector": "memory",
+      "signal": "capex_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "capex_growth"
+    },
+    {
+      "subsector": "memory",
+      "signal": "capex_intensity",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "capex_revision_fy1",
+      "original_decision": "Retain",
+      "forecast_use": "customer_capex_revision"
+    },
+    {
+      "subsector": "memory",
+      "signal": "cogs_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "cogs_inventory_growth_gap",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "dio_days",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_efficiency"
+    },
+    {
+      "subsector": "memory",
+      "signal": "gross_margin",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "gross_margin_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "margin_change"
+    },
+    {
+      "subsector": "memory",
+      "signal": "inventory_absorption_gap",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_absorption"
+    },
+    {
+      "subsector": "memory",
+      "signal": "inventory_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "ppe_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "revenue_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "revenue_dispersion_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_growth"
+    },
+    {
+      "subsector": "memory",
+      "signal": "revenue_ppe_growth_gap",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "memory",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_revision"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "capex_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "capex_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "capex_growth"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "capex_intensity",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "capex_revision_fy1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "dio_days",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_efficiency"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "gross_margin",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "gross_margin_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "margin_change"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "inventory_absorption_gap",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_absorption"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "ppe_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_growth"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "revenue_ppe_growth_gap",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_revision"
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "capex_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "capex_growth"
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "capex_intensity",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "capex_revision_fy1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "gross_margin",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "gross_margin_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "margin_change"
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "inventory_absorption_gap",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_absorption"
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "ppe_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "revenue_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_growth"
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "revenue_ppe_growth_gap",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_revision"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "dio_days",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_efficiency"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "expected_revenue_growth_yoy_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "gross_margin",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "gross_margin_change_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "margin_change"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "inventory_absorption_gap",
+      "original_decision": "Retain",
+      "forecast_use": "inventory_absorption"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "inventory_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "revenue_accel_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "revenue_growth_yoy",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_growth; supplier_equipment_growth"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "revenue_revision_fq1",
+      "original_decision": "Retain",
+      "forecast_use": "revenue_revision"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "revenue_revision_fy1",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "revenue_surprise",
+      "original_decision": "Retain",
+      "forecast_use": "Not in compact primary set; related, specialized or alternate horizon signal remains available for research."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "cap_gap_chip_design_foundries__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_capacity_gap"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "cap_gap_chip_design_foundries__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "cap_gap_end_market_memory__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_capacity_gap"
+    },
+    {
+      "subsector": "memory",
+      "signal": "cap_gap_end_market_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "dt_chip_design_to_foundries__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_transmission_gap"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "dt_chip_design_to_foundries__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "packaging_testing",
+      "signal": "dt_chip_design_to_packaging__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_transmission_gap"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "dt_end_market_to_chip_design__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_transmission_gap"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "dt_end_market_to_chip_design__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "dt_end_market_to_memory__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_transmission_gap"
+    },
+    {
+      "subsector": "memory",
+      "signal": "dt_end_market_to_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "equip_dt_foundries_to_equipment__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "equip_dt_foundries_to_equipment__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "equip_dt_manufacturing_to_equipment__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_transmission_gap"
+    },
+    {
+      "subsector": "equipment",
+      "signal": "equip_dt_manufacturing_to_equipment__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "equipment",
+      "signal": "equip_dt_memory_to_equipment__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "expansion_gap_equipment_foundries__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "expansion_gap_equipment_memory__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "expansion_gap_equipment_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "inv_eff_gap_chip_design_foundries__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "inv_eff_gap_end_market_chip_design__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "inv_eff_gap_end_market_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "inv_gap_chip_design_foundries__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_inventory_gap"
+    },
+    {
+      "subsector": "foundries",
+      "signal": "inv_gap_chip_design_foundries__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "inv_gap_end_market_chip_design__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_inventory_gap"
+    },
+    {
+      "subsector": "chip_design",
+      "signal": "inv_gap_end_market_chip_design__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "inv_gap_end_market_memory__raw",
+      "original_decision": "Retain",
+      "forecast_use": "demand_inventory_gap"
+    },
+    {
+      "subsector": "memory",
+      "signal": "inv_gap_end_market_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "invest_gap_chip_design_foundries__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "foundries",
+      "signal": "invest_gap_chip_design_foundries__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "invest_gap_end_market_memory__raw",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    },
+    {
+      "subsector": "memory",
+      "signal": "invest_gap_end_market_memory__standardized",
+      "original_decision": "Retain",
+      "forecast_use": "Alternative variant or related imbalance channel; not in compact primary set."
+    }
+  ],
+  "scaling": {
+    "existing_ws_xs": "preserve current point-in-time z; do not rescale",
+    "traditional_controls": "fit pooled training mean and sample SD only; freeze for validation/test",
+    "mask": "structural zero after scaling only; genuine missing remains missing; mask audit not coefficient"
+  },
+  "coverage": {
+    "minimum_valid_company_controls": "max(2, ceil(eligible_listed/2))",
+    "analysis_only_preflight": [
+      "feature coverage by subsector and year",
+      "unique forecast dates and quarterly source releases",
+      "complete cases by model and common cohort",
+      "class balance",
+      "rank and active feature variance",
+      "source availability and stale flags"
+    ],
+    "proposed_screening_floor": "24 complete months per subsector in common analysis cohort and both outcome classes; not evidence of 24 independent observations",
+    "if_failed": "stop and propose smaller specification for approval before fitting; no test data used"
+  }
+}

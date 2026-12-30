@@ -1,0 +1,124 @@
+{
+  "_description": "Forecasting dataset construction and coverage validation (no model estimation). Feature mappings live only in config/forecasting_features.json; this file holds the stage parameters. Read by src/forecasting/config.py.",
+  "version": "1.0",
+  "feature_registry": "config/forecasting_features.json",
+  "research_periods": {
+    "initialization": {
+      "start": "2014-01-01",
+      "end": "2014-12-31"
+    },
+    "analysis": {
+      "start": "2015-01-01",
+      "end": "2021-12-31"
+    },
+    "testing": {
+      "start": "2022-01-01",
+      "end": "2026-12-31"
+    }
+  },
+  "construction": {
+    "data_end": "2021-12-31",
+    "data_end_note": "Every input is cut at this date on load, before any calculation. Keep it at the analysis end until the model methodology is final; a later testing-period build changes only this value.",
+    "label_origin_periods": [
+      "analysis"
+    ],
+    "dataset_origin_periods": [
+      "analysis"
+    ]
+  },
+  "prediction_universe": [
+    "chip_design",
+    "memory",
+    "foundries",
+    "packaging_testing",
+    "equipment"
+  ],
+  "explanatory_only_subsectors": [
+    "end_market_demand"
+  ],
+  "target": {
+    "horizon_months": 3,
+    "forecast_frequency": "monthly",
+    "forecast_origin": "calendar month-end",
+    "definition": "y = 1 if R_s(3m) - R_B(3m) > 0 else 0; incomplete windows are unlabelled, never 0",
+    "relative_return": "arithmetic difference of compounded 3-month subsector and benchmark returns"
+  },
+  "returns": {
+    "daily_return_column": "total_return_usd_decimal",
+    "daily_return_definition": "TR.TotalReturn1D (dividends included) converted from percent to decimal and to USD as (1 + R_local)(1 + R_fx) - 1 in preprocessing; no further FX conversion",
+    "company_holding_period": "R_i = prod(1 + r_d) - 1 over priced days d with execution_start < d <= execution_end",
+    "subsector_weighting": "equal_weighted",
+    "subsector_rebalancing": "monthly",
+    "benchmark": "equal-weighted mean of the five prediction-subsector returns; all five required",
+    "require_all_subsectors_for_benchmark": true,
+    "minimum_constituents_per_subsector": 1
+  },
+  "execution_convention": {
+    "information_cutoff": "end of the calendar month-end day (features use information available on or before the month-end date, including that day's closes)",
+    "portfolio_formation_date": "calendar month-end (weights and eligibility fixed from information available then)",
+    "execution_date": "close of the next eligible trading session strictly after the month-end, on each company's own exchange calendar (probabalistic-forecasting.md: 'the next eligible trading-session close')",
+    "holding_period": "from the execution close after month-end t to the execution close after month-end t+1",
+    "return_availability_date": "execution close of the last holding period (latest across constituents)",
+    "max_execution_delay_days": 10,
+    "max_execution_delay_note": "If the next priced session is more than 10 calendar days after the month-end the holding period is unavailable (status suspended_at_execution when market-cap-only rows show a suspension, otherwise execution_delayed), unless every other universe company on the same exchange was also unpriced over that interval (an exchange-wide closure such as the 2019 Taiwan Lunar New Year holiday; the next session is then the next eligible close, flagged execution_via_exchange_closure). A shorter halt is executed at the resumption close and flagged execution_after_short_halt. Single-company exchanges cannot be checked against peers and use the 10-day rule.",
+    "formation_eligibility": "is_listed and eligible_for_market_analysis (priced within 10 days on/before the month-end) in data/signals/company_level/monthly_signals.csv",
+    "trading_gap_days": 10,
+    "trading_gap_policy": "A holding period whose endpoints are both executable is complete even if it contains a gap > 10 days between priced sessions (holiday or intra-period suspension); the actual price-to-price total return is used, flagged contains_trading_gap. Gaps are never interpolated."
+  },
+  "traditional_controls": {
+    "source": "data/signals/company_level/monthly_signals.csv",
+    "eligible_companies": "is_listed and eligible_for_market_analysis at the forecast month-end",
+    "minimum_valid_companies": "max(2, ceil(n_eligible / 2))",
+    "momentum_excluded_flags": [
+      "window_contains_trading_gap",
+      "price_anchor_missing"
+    ],
+    "earnings_yield_rule": "original company value; missing P/E stays missing, never zero",
+    "scaling": "pooled mean and sample SD (ddof 1) fitted on eligible training rows only; frozen and reused for later rows; refit per chronological fold"
+  },
+  "missing_data": {
+    "structurally_inapplicable": "encoded 0 in model-ready datasets after any scaling; flag kept for audit, never a coefficient",
+    "applicable_missing": "left missing with a reason; row excluded from that model's complete-case dataset",
+    "forbidden": [
+      "forward fill",
+      "backward fill",
+      "mean imputation",
+      "zero imputation",
+      "substitute variants"
+    ]
+  },
+  "models": {
+    "_note": "Feature lists are read from the registry 'models' block; only counts and roles are recorded here.",
+    "primary": [
+      "traditional",
+      "model_1",
+      "model_2",
+      "model_3"
+    ],
+    "extension": [
+      "model_3_s11_extension"
+    ],
+    "n_subsector_intercepts": 5,
+    "expected_slopes": {
+      "traditional": 2,
+      "model_1": 8,
+      "model_2": 11,
+      "model_3": 13,
+      "model_3_s11_extension": 14
+    }
+  },
+  "coverage_gate": {
+    "min_complete_months_per_subsector_common_primary": 24,
+    "require_both_classes_per_subsector": true,
+    "near_constant_std": 1e-06,
+    "near_constant_share_mode": 0.95,
+    "note": "Screening requirements only; not evidence of statistical power."
+  },
+  "diagnostics": {
+    "high_correlation_abs": 0.8,
+    "moderate_correlation_abs": 0.6,
+    "condition_number_warning": 30,
+    "nonoverlapping_step_months": 3,
+    "random_seed": 20260101
+  }
+}
